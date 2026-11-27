@@ -12,3 +12,6 @@ static readonly RimLLM_Framework.Mod.RimLLMUIStyle.PanelBorder -> UnityEngine.Co
 static RimLLM_Framework.Mod.RimLLMUIStyle.DrawNavSelection(UnityEngine.Rect rect, bool selected) -> void
 RimLLM_Framework.RimLLMChatOptions.StrictModel.get -> bool
 RimLLM_Framework.RimLLMChatOptions.StrictModel.set -> void
+*REMOVED*static RimLLM_Framework.Manager.RimLLMJsonHelper.ValidateStructuredObject<T>(T result) -> void
+*REMOVED*static RimLLM_Framework.Manager.RimLLMJsonHelper.ValidateRequiredMembers(object! value, System.Type! type, System.Collections.Generic.HashSet<System.Type!>! visitedTypes) -> void
+*REMOVED*static RimLLM_Framework.Mod.EmbeddingSettingsDrawer.DrawEmbeddingSettings(Verse.Listing_Standard! listing) -> void

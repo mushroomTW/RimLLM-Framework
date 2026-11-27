@@ -686,13 +686,14 @@ public class CoverageEnhancementTests
 
         // Policy 0 = HardBlock
         settings.BudgetPolicy = 0;
-        bool ok = tracker.CheckBudgetLimit();
+        bool ok = tracker.TryReserveBudget(0, out var reservation);
         ClassicAssert.IsFalse(ok);
 
         // Policy 1 = WarnOnly：超限只警告，請求照樣放行
         settings.BudgetPolicy = 1;
-        ok = tracker.CheckBudgetLimit();
+        ok = tracker.TryReserveBudget(0, out reservation);
         ClassicAssert.IsTrue(ok);
+        reservation?.Dispose();
 
         // 5. WarnOnly 的警告去重：同一天只吵一次，換日後才重新允許
         var warnTracker = new RimLLMUsageTracker(settings);

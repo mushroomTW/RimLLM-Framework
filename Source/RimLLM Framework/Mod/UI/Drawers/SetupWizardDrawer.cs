@@ -275,11 +275,6 @@ public static class SetupWizardDrawer
 
     // ── 第 2 步：貼金鑰（或確認本機 AI 已開啟）──────────────
 
-    private static bool NeedsKey(string providerId)
-    {
-        return ProviderIds.RequiresApiKey(providerId, Settings.GetEndpoint(providerId, defaultVal: null));
-    }
-
     /// <summary>繪製單一金鑰輸入欄位，回傳是否已輸入金鑰（決定「下一步」是否可用）。</summary>
     private static bool DrawKeyField(Listing_Standard listing, string id, string raw)
     {
@@ -299,7 +294,7 @@ public static class SetupWizardDrawer
     private static void DrawStepKey(Listing_Standard listing)
     {
         string id = _pick.Id;
-        bool canNext = NeedsKey(id)
+        bool canNext = ProviderIds.RequiresApiKey(id, Settings.GetEndpoint(id, defaultVal: null))
             ? DrawKeyStep(listing, id)
             : DrawNoKeyStep(listing, id);
 

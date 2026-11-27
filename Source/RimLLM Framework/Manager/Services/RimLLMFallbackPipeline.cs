@@ -241,7 +241,7 @@ public class RimLLMFallbackPipeline
         float delay = baseDelay * (float)Math.Pow(2, Math.Min(attempt, maxBackoffSteps));
         if (delay > 0f)
         {
-            delay *= 1f + ((float)NextRandomDouble() * 0.4f - 0.2f);
+            delay *= 1f + ((float)Random.Shared.NextDouble() * 0.4f - 0.2f);
         }
 
         delay = Math.Min(delay, MaxRetryWaitSeconds);
@@ -269,11 +269,6 @@ public class RimLLMFallbackPipeline
         var rotated = candidates.Skip(offset).Concat(candidates.Take(offset)).ToList();
         candidates.Clear();
         candidates.AddRange(rotated);
-    }
-
-    private static double NextRandomDouble()
-    {
-        return Random.Shared.NextDouble();
     }
 
     /// <summary>

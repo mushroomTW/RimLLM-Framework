@@ -1,12 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using System.Text.RegularExpressions;
 using RimLLM_Framework.Core;
 
@@ -24,7 +22,6 @@ public static class RimLLMJsonHelper
     // DTO 大量使用 public field（STJ 預設只看 property），反序列化大小寫不敏感，
     // 並對齊舊 Newtonsoft 寬容度：數字可由字串讀入、尾隨逗號與註解略過、列舉接受名稱。
     private static readonly JsonSerializerOptions SharedOptions = CreateSharedOptions();
-    private static readonly DefaultJsonTypeInfoResolver SharedTypeInfoResolver = new();
 
     private static JsonSerializerOptions CreateSharedOptions()
     {
@@ -605,101 +602,6 @@ public static class RimLLMJsonHelper
         return result;
     }
 
-    /// <summary>
-    /// 驗證反序列化後的物件及其子屬性/欄位皆不可為 null。
-    /// </summary>
-    public static void ValidateStructuredObject<T>(T result)
-    {
-        if (result is null)
-        {
-            throw new InvalidOperationException("Structured response deserialized to null.");
-        }
-
-        ValidateRequiredMembers(result, typeof(T), []);
-    }
-
-    /// <summary>
-    /// 遞迴驗證結構化物件。以「目前遞迴路徑」追蹤型別，而非「整次驗證已看過」：
-    /// <paramref name="visitedTypes"/> 只包含目前正在下潛的祖先型別，離開某型別時移除。
-    /// 這樣同一型別的多個實例（例如 <c>List&lt;Item&gt;</c> 的第二筆資料）都會完整驗證，
-    /// 同時仍能防止循環引用造成 StackOverflow。
-    /// </summary>
-    public static void ValidateRequiredMembers(object value, Type type, HashSet<Type> visitedTypes)
-    {
-        if (value == null || type == null) return;
-        visitedTypes ??= new HashSet<Type>();
-
-        if (type == typeof(string) || type.IsPrimitive || type.IsEnum || type == typeof(decimal)) return;
-        if (!visitedTypes.Add(type)) return;
-
-        try
-        {
-            JsonTypeInfo typeInfo = SharedTypeInfoResolver.GetTypeInfo(type, SharedOptions);
-            if (typeInfo.Kind == JsonTypeInfoKind.Dictionary)
-            {
-                ValidateDictionaryMembers(value, typeInfo, visitedTypes, type);
-                return;
-            }
-
-            if (typeInfo.Kind == JsonTypeInfoKind.Enumerable)
-            {
-                ValidateEnumerableMembers(value, typeInfo, visitedTypes, type);
-                return;
-            }
-
-            if (typeInfo.Kind == JsonTypeInfoKind.Object)
-            {
-                ValidateObjectProperties(value, typeInfo, visitedTypes);
-            }
-        }
-        finally
-        {
-            visitedTypes.Remove(type);
-        }
-    }
-
-    private static void ValidateDictionaryMembers(object value, JsonTypeInfo typeInfo, HashSet<Type> visitedTypes, Type type)
-    {
-        foreach (object? item in EnumerateDictionaryValues(value))
-        {
-            ValidateRuntimeMember(
-                item,
-                typeInfo.ElementType,
-                visitedTypes,
-                $"Required structured response dictionary value is null (dictionary type '{type.Name}').");
-        }
-    }
-
-    private static void ValidateEnumerableMembers(object value, JsonTypeInfo typeInfo, HashSet<Type> visitedTypes, Type type)
-    {
-        if (value is IEnumerable collection)
-        {
-            foreach (object item in collection)
-            {
-                ValidateRuntimeMember(
-                    item,
-                    typeInfo.ElementType,
-                    visitedTypes,
-                    $"Required structured response collection element is null (collection type '{type.Name}').");
-            }
-        }
-    }
-
-    private static void ValidateObjectProperties(object value, JsonTypeInfo typeInfo, HashSet<Type> visitedTypes)
-    {
-        foreach (JsonPropertyInfo property in typeInfo.Properties)
-        {
-            if (property.IsExtensionData || property.Set == null || property.Get == null) continue;
-            if (property.AttributeProvider is FieldInfo field && field.IsInitOnly) continue;
-
-            ValidateRuntimeMember(
-                property.Get(value),
-                property.PropertyType,
-                visitedTypes,
-                $"Required structured response member '{property.Name}' is null.");
-        }
-    }
-
     #pragma warning disable S3267 // JsonElement.ObjectEnumerator 不實現 IEnumerable，無法直接套用 LINQ Where/FirstOrDefault。
     private static void ValidateRequiredJsonMembers(JsonElement value, JsonElement schema)
     {
@@ -813,39 +715,6 @@ public static class RimLLMJsonHelper
         }
     }
     #pragma warning restore S3267
-
-    private static void ValidateRuntimeMember(
-        object? value,
-        Type? type,
-        HashSet<Type> visitedTypes,
-        string nullErrorMessage)
-    {
-        if (value == null)
-        {
-            if (type != null && Nullable.GetUnderlyingType(type) != null) return;
-            throw new InvalidOperationException(nullErrorMessage);
-        }
-
-        ValidateRequiredMembers(value, type ?? value.GetType(), visitedTypes);
-    }
-
-    private static IEnumerable<object?> EnumerateDictionaryValues(object value)
-    {
-        if (value is IDictionary dictionary)
-        {
-            foreach (DictionaryEntry entry in dictionary) yield return entry.Value;
-            yield break;
-        }
-
-        if (value is IEnumerable enumerable)
-        {
-            foreach (object entry in enumerable)
-            {
-                PropertyInfo? valueProperty = entry?.GetType().GetProperty("Value");
-                if (valueProperty != null) yield return valueProperty.GetValue(entry, index: null);
-            }
-        }
-    }
 
     private static bool SchemaAllowsNull(JsonElement schema)
     {

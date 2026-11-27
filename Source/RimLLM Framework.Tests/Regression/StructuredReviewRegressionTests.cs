@@ -31,8 +31,6 @@ public sealed class StructuredReviewRegressionTests
             "{\"Name\":\"ok\",\"Unknown\":\"extension value\"}");
 
         ClassicAssert.AreEqual("ok", parsed.Name);
-        Assert.DoesNotThrow(() => RimLLMJsonHelper.ValidateStructuredObject(
-            new ContractDto { Name = "ok", Extra = null }));
     }
 
     [Test]
@@ -72,12 +70,6 @@ public sealed class StructuredReviewRegressionTests
             () => RimLLMJsonHelper.DeserializeAndValidate<DictionaryRoot>("{\"Items\":{\"a\":null}}"));
         Assert.Throws<InvalidOperationException>(
             () => RimLLMJsonHelper.DeserializeAndValidate<DictionaryRoot>("{\"Items\":{\"a\":{}}}"));
-
-        var root = new DictionaryRoot
-        {
-            Items = new Dictionary<string, DictionaryItem> { ["a"] = null }
-        };
-        Assert.Throws<InvalidOperationException>(() => RimLLMJsonHelper.ValidateStructuredObject(root));
     }
 
     private static readonly string[] expectedIntegerOrNull = ["integer", "null"];

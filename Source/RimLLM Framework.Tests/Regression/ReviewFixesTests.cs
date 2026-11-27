@@ -13,75 +13,12 @@ namespace RimLLM_Framework.Tests;
 
 /// <summary>
 /// 審查發現問題的回歸測試。
-/// 對應六個修正：驗證路徑追蹤、快取鍵結構化序列化、快取深層快照、
+/// 對應五個修正：快取鍵結構化序列化、快取深層快照、
 /// Embedding 實際 provider/model 標記、串流背壓與總量限制、Ollama 探測限流。
 /// </summary>
 [TestFixture]
 public class ReviewFixesTests
 {
-    // ---------- [P1] 結構化驗證：重複型別的物件不再被跳過 ----------
-
-    private sealed class Item
-    {
-        public string Name;
-        public string RequiredField;
-    }
-
-    private sealed class ItemContainer
-    {
-        public List<Item> Items;
-    }
-
-    [Test]
-    public void StructuredValidation_SecondSameTypeElement_StillValidates()
-    {
-        // 兩個同型別元素，第二個的 RequiredField 為 null：
-        // 舊實作會因為 visitedTypes 永久記住 Item 而跳過第二個，這裡必須拋出。
-        var container = new ItemContainer
-        {
-            Items =
-            [
-                new() { Name = "first", RequiredField = "ok" },
-                new() { Name = "second", RequiredField = null }
-            ]
-        };
-
-        var ex = Assert.Throws<InvalidOperationException>(() =>
-            RimLLMJsonHelper.ValidateStructuredObject(container));
-        ClassicAssert.IsNotNull(ex);
-        ClassicAssert.IsTrue(ex.Message.Contains("RequiredField", StringComparison.Ordinal), $"實際訊息：{ex.Message}");
-    }
-
-    [Test]
-    public void StructuredValidation_AllRequiredFieldsPresent_Passes()
-    {
-        var container = new ItemContainer
-        {
-            Items =
-            [
-                new() { Name = "first", RequiredField = "ok" },
-                new() { Name = "second", RequiredField = "ok" }
-            ]
-        };
-
-        RimLLMJsonHelper.ValidateStructuredObject(container); // 不拋出即通過
-    }
-
-    [Test]
-    public void StructuredValidation_CyclicReference_DoesNotStackOverflow()
-    {
-        // 循環引用（Node.Next 指回自己）不該 StackOverflow，也不該誤報 null。
-        var node = new CyclicNode();
-        node.Next = node;
-
-        RimLLMJsonHelper.ValidateStructuredObject(node);
-    }
-
-    private sealed class CyclicNode
-    {
-        public CyclicNode Next;
-    }
-
     // ---------- [P2] 快取鍵：結構化序列化區分內容 ----------
 
     private static List<ChatMessage> MessagesWithToolResult(object result)
@@ -247,35 +184,4 @@ public class ReviewFixesTests
     // ---------- [P3] 快取鍵追蹤修正：bool 標記與參數排序 ----------
 
     // ---------- [P3] 深層複製追蹤修正：巢狀容器隔離 ----------
-
-    // ---------- [P3] 結構化驗證追蹤修正：集合 null 元素 ----------
-
-    private sealed class NullableItemContainer
-    {
-        public List<int?> Values;
-    }
-
-    [Test]
-    public void StructuredValidation_NullElement_Throws()
-    {
-        var container = new ItemContainer
-        {
-            Items = [null]
-        };
-
-        var ex = Assert.Throws<InvalidOperationException>(() =>
-            RimLLMJsonHelper.ValidateStructuredObject(container));
-        ClassicAssert.IsTrue(ex.Message.Contains("null", StringComparison.Ordinal), $"實際訊息：{ex.Message}");
-    }
-
-    [Test]
-    public void StructuredValidation_NullableElement_AllowsNull()
-    {
-        var container = new NullableItemContainer
-        {
-            Values = [1, null, 3]
-        };
-
-        RimLLMJsonHelper.ValidateStructuredObject(container); // 不拋出即通過
-    }
 }

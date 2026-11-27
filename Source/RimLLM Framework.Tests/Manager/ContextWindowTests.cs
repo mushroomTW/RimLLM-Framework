@@ -287,7 +287,7 @@ public class ContextWindowTests
         {
             foreach (JsonElement model in doc.RootElement.GetProperty("models").EnumerateArray())
             {
-                GeminiProvider.ReadInputTokenLimit(model, windows);
+                GeminiProvider.ReadNativeLimits(model, windows, outputLimits: null);
             }
         }
 

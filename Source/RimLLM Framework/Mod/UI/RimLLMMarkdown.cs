@@ -330,13 +330,10 @@ public static class RimLLMMarkdown
                     RenderTable(table);
                     break;
                 case ListItemBlock listItem:
-                    RenderListItem(listItem);
-                    break;
-                case FencedCodeBlock fenced:
-                    RenderFencedCode(fenced);
+                    RenderListItemInternal(listItem, isOrdered: false, 1);
                     break;
                 case CodeBlock code:
-                    RenderCodeBlock(code);
+                    RenderCodeLines(code);
                     break;
                 case ThematicBreakBlock _:
                     _sb.Append(ColorTagOpen).Append(MutedColor).Append(">------------------------------------------------").Append(ColorTagClose);
@@ -430,11 +427,6 @@ public static class RimLLMMarkdown
                 }
             }
             _listDepth--;
-        }
-
-        private void RenderListItem(ListItemBlock listItem)
-        {
-            RenderListItemInternal(listItem, isOrdered: false, 1);
         }
 
         /// <summary>表格第一行在原始文字中的行首位置；Span.Start 指向第一個非空白字元。</summary>
@@ -549,16 +541,6 @@ public static class RimLLMMarkdown
                 }
                 firstChild = false;
             }
-        }
-
-        private void RenderFencedCode(FencedCodeBlock fenced)
-        {
-            RenderCodeLines(fenced);
-        }
-
-        private void RenderCodeBlock(CodeBlock code)
-        {
-            RenderCodeLines(code);
         }
 
         private void RenderCodeLines(CodeBlock code)

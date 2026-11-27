@@ -470,6 +470,10 @@ public class RimLLMUsageTracker
     /// 這種情況不發超限警告：預留釋放後請求就能通過，而超限警告每天只發一次，
     /// 誤報會把當天真正超限時的警告吃掉。
     /// </param>
+    /// <remarks>
+    /// WarnOnly 不攔截：超支要不要繼續是使用者自己的取捨，
+    /// 框架的責任是把數字講清楚，而不是代替他決定要不要繼續花錢。
+    /// </remarks>
     internal bool TryReserveBudget(long estimatedTokens, [NotNullWhen(true)] out BudgetReservation? reservation, out bool contended)
     {
         CheckDailyReset();
@@ -598,41 +602,6 @@ public class RimLLMUsageTracker
         {
             Tracker.ReleaseBudgetReservation(this);
         }
-    }
-
-    /// <summary>
-    /// 審查每日預算限額（輸入＋輸出 token 合計）。上限為 0 代表無限制。
-    /// </summary>
-    /// <remarks>
-    /// WarnOnly 不攔截：超支要不要繼續是使用者自己的取捨，
-    /// 框架的責任是把數字講清楚，而不是代替他決定要不要繼續花錢。
-    /// </remarks>
-    internal bool CheckBudgetLimit()
-    {
-        CheckDailyReset();
-
-        bool overBudget;
-        bool warnOnly;
-        lock (_usageLock)
-        {
-            overBudget = IsBudgetExceededLocked();
-            warnOnly = _settings.BudgetPolicy == BudgetPolicyWarnOnly;
-        }
-
-        if (!overBudget)
-        {
-            return true;
-        }
-
-        if (warnOnly)
-        {
-            WarnBudgetExceeded("RimLLM_BudgetWarnOnlyExceeded", BudgetWarnOnlyFallbackText);
-            return true;
-        }
-
-        // HardBlock 也要讓玩家知道是 RimLLM 預算擋下的，否則只會看到各 Mod 回報 QuotaExceeded。
-        WarnBudgetExceeded("RimLLM_BudgetHardBlockExceeded", BudgetHardBlockFallbackText);
-        return false;
     }
 
     /// <summary>

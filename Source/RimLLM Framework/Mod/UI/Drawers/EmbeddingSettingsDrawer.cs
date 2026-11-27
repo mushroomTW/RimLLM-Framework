@@ -561,10 +561,4 @@ public static class EmbeddingSettingsDrawer
             });
         });
     }
-
-    /// <summary>向下相容既有呼叫。</summary>
-    public static void DrawEmbeddingSettings(Listing_Standard listing)
-    {
-        DrawRightDetailContent(listing);
-    }
 }

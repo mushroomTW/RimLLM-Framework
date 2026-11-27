@@ -158,25 +158,4 @@ public static class RimLLMProvider
     {
         return Manager.GetEffectiveCapabilities(preferredModelId);
     }
-
-    /// <summary>語意同 <see cref="GetEffectiveCapabilities"/>，以傳回值取代擲出例外，供高頻輪詢使用。</summary>
-    internal static bool TryGetEffectiveCapabilities(string? preferredModelId, out LLMProviderCapabilities? capabilities, out string? failureReason)
-    {
-        try
-        {
-            return Manager.TryGetEffectiveCapabilities(preferredModelId, out capabilities, out failureReason);
-        }
-        catch (Exception ex)
-        {
-            // Manager 尚未初始化等啟動順序異常視為不接管，呼叫端以警告節流記錄。
-            capabilities = null;
-            failureReason = $"{ex.GetType().Name}: {ex.Message}";
-            return false;
-        }
-    }
-
-    internal static bool TryGetEffectiveCapabilities(out LLMProviderCapabilities? capabilities, out string? failureReason)
-    {
-        return TryGetEffectiveCapabilities(preferredModelId: null, out capabilities, out failureReason);
-    }
 }

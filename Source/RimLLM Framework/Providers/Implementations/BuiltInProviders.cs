@@ -87,12 +87,7 @@ public class GeminiProvider : OpenAIProvider
     }
 
     /// <summary>把單一原生模型的 <c>inputTokenLimit</c> 與 <c>outputTokenLimit</c> 寫入字典，名稱去掉 <c>models/</c> 前綴。</summary>
-    internal static void ReadInputTokenLimit(JsonElement model, Dictionary<string, int> windows)
-    {
-        ReadNativeLimits(model, windows, outputLimits: null);
-    }
-
-    private static void ReadNativeLimits(JsonElement model, Dictionary<string, int> windows, Dictionary<string, int>? outputLimits)
+    internal static void ReadNativeLimits(JsonElement model, Dictionary<string, int> windows, Dictionary<string, int>? outputLimits)
     {
         if (model.ValueKind != JsonValueKind.Object
             || !model.TryGetProperty("name", out JsonElement nameElement)
