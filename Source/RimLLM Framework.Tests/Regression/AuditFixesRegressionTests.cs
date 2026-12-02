@@ -133,7 +133,7 @@ public sealed class AuditFixesRegressionTests
             "Settings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         object? previousSettings = settingsProperty.GetValue(null);
         var settings = new RimLLMFrameworkSettings();
-        settings.SetCompatTakeoverEnabled(modId, true);
+        settings.SetCompatTakeoverEnabled(modId, enabled: true);
         settingsProperty.SetValue(null, settings);
 
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -187,7 +187,7 @@ public sealed class AuditFixesRegressionTests
             "Settings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         object? previousSettings = settingsProperty.GetValue(null);
         var settings = new RimLLMFrameworkSettings();
-        settings.SetCompatTakeoverEnabled(modId, true);
+        settings.SetCompatTakeoverEnabled(modId, enabled: true);
         settingsProperty.SetValue(null, settings);
 
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
