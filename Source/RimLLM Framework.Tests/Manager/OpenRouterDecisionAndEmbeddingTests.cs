@@ -79,6 +79,7 @@ public class OpenRouterDecisionAndEmbeddingTests
         ClassicAssert.AreEqual("Bearer sk-or-test", sent.Headers["Authorization"]);
         ClassicAssert.AreEqual(Attribution.Url, sent.Headers["HTTP-Referer"]);
         ClassicAssert.AreEqual(Attribution.Title, sent.Headers["X-OpenRouter-Title"]);
+        ClassicAssert.AreEqual("game", sent.Headers["X-OpenRouter-Categories"]);
         ClassicAssert.AreEqual(0.75, result.Get(hostile).Probability, 1e-9);
         ClassicAssert.AreSame(RimLLMAppAttribution.Framework, RimLLMAppAttribution.Current, "請求結束後不得殘留在呼叫端");
     }
@@ -146,6 +147,7 @@ public class OpenRouterDecisionAndEmbeddingTests
         RecordingHttpHandler.Request sent = _handler.Requests[0];
         ClassicAssert.AreEqual("/v1/systemone", sent.Uri.AbsolutePath);
         ClassicAssert.IsFalse(sent.Headers.ContainsKey("HTTP-Referer"));
+        ClassicAssert.IsFalse(sent.Headers.ContainsKey("X-OpenRouter-Categories"));
     }
 
     [Test]
@@ -165,6 +167,7 @@ public class OpenRouterDecisionAndEmbeddingTests
         ClassicAssert.AreEqual("https://openrouter.ai/api/v1/embeddings", sent.Uri.ToString());
         ClassicAssert.AreEqual(Attribution.Url, sent.Headers["HTTP-Referer"]);
         ClassicAssert.AreEqual(Attribution.Title, sent.Headers["X-OpenRouter-Title"]);
+        ClassicAssert.AreEqual("game", sent.Headers["X-OpenRouter-Categories"]);
         ClassicAssert.AreEqual(1, embeddings.Count);
     }
 

@@ -22,6 +22,10 @@ internal sealed class OpenRouterAttributionPolicy : PipelinePolicy
 
     public const string RefererHeader = "HTTP-Referer";
     public const string TitleHeader = "X-OpenRouter-Title";
+    public const string CategoriesHeader = "X-OpenRouter-Categories";
+
+    /// <summary>歸屬的 App 都是 RimWorld Mod，一律歸入 OpenRouter 的 game 分類。</summary>
+    public const string Categories = "game";
 
     /// <summary>位址是否指向 OpenRouter。供不經由 OpenRouterProvider 的路徑（embedding、決策）判斷要不要加標頭。</summary>
     public static bool Targets(Uri? uri)
@@ -41,10 +45,18 @@ internal sealed class OpenRouterAttributionPolicy : PipelinePolicy
         return ProcessNextAsync(message, pipeline, currentIndex);
     }
 
-    private static void Apply(PipelineMessage message)
+    /// <summary>目前請求要送的歸屬標頭；SDK pipeline 與決策 HttpClient 兩條路徑共用，避免各自維護清單。</summary>
+    public static (string Name, string Value)[] CurrentHeaders()
     {
         RimLLMAppAttribution attribution = RimLLMAppAttribution.Current ?? RimLLMAppAttribution.Framework;
-        message.Request.Headers.Set(RefererHeader, attribution.Url);
-        message.Request.Headers.Set(TitleHeader, attribution.Title);
+        return [(RefererHeader, attribution.Url), (TitleHeader, attribution.Title), (CategoriesHeader, Categories)];
+    }
+
+    private static void Apply(PipelineMessage message)
+    {
+        foreach ((string name, string value) in CurrentHeaders())
+        {
+            message.Request.Headers.Set(name, value);
+        }
     }
 }

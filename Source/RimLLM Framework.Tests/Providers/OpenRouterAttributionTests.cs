@@ -140,6 +140,7 @@ public class OpenRouterAttributionTests
 
         ClassicAssert.AreEqual(RimAgentUrl, headers["HTTP-Referer"]);
         ClassicAssert.AreEqual("RimAgent", headers["X-OpenRouter-Title"]);
+        ClassicAssert.AreEqual("game", headers["X-OpenRouter-Categories"]);
     }
 
     [Test]
@@ -156,6 +157,7 @@ public class OpenRouterAttributionTests
 
         ClassicAssert.IsFalse(headers.ContainsKey("HTTP-Referer"));
         ClassicAssert.IsFalse(headers.ContainsKey("X-OpenRouter-Title"));
+        ClassicAssert.IsFalse(headers.ContainsKey("X-OpenRouter-Categories"));
     }
 
     /// <summary>OpenAI 相容供應商指向 openrouter.ai 時，對話也要帶歸屬標頭（依主機判斷，不看供應商類別）。</summary>

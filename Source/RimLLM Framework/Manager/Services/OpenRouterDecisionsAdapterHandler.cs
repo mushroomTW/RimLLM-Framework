@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
-using RimLLM_Framework.Core;
 using RimLLM_Framework.Providers;
 
 namespace RimLLM_Framework.Manager.Services;
@@ -55,11 +54,11 @@ internal sealed class OpenRouterDecisionsAdapterHandler : DelegatingHandler
             }.Uri;
         }
 
-        RimLLMAppAttribution attribution = RimLLMAppAttribution.Current ?? RimLLMAppAttribution.Framework;
-        request.Headers.Remove(OpenRouterAttributionPolicy.RefererHeader);
-        request.Headers.Remove(OpenRouterAttributionPolicy.TitleHeader);
-        request.Headers.TryAddWithoutValidation(OpenRouterAttributionPolicy.RefererHeader, attribution.Url);
-        request.Headers.TryAddWithoutValidation(OpenRouterAttributionPolicy.TitleHeader, attribution.Title);
+        foreach ((string name, string value) in OpenRouterAttributionPolicy.CurrentHeaders())
+        {
+            request.Headers.Remove(name);
+            request.Headers.TryAddWithoutValidation(name, value);
+        }
 
         HttpResponseMessage response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
         try
