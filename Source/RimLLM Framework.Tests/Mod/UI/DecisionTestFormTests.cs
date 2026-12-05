@@ -71,7 +71,7 @@ public class DecisionTestFormTests
     {
         ClassicAssert.AreEqual("m", DecisionTestDrawer.EffectiveModelOverride("m", "OpenRouter", "OpenRouter"));
         ClassicAssert.IsNull(DecisionTestDrawer.EffectiveModelOverride("m", "OpenRouter", "TypeSafe"));
-        ClassicAssert.IsNull(DecisionTestDrawer.EffectiveModelOverride(null, null, "TypeSafe"));
+        ClassicAssert.IsNull(DecisionTestDrawer.EffectiveModelOverride(model: null, pickedForProvider: null, "TypeSafe"));
     }
 
     [Test]

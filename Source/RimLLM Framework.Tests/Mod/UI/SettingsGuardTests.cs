@@ -65,7 +65,7 @@ public class SettingsGuardTests
     [Test]
     public void HasDuplicateKeysDetectsExactAndWhitespaceNormalizedDuplicates()
     {
-        ClassicAssert.IsFalse(SettingsGuard.HasDuplicateKeys(null));
+        ClassicAssert.IsFalse(SettingsGuard.HasDuplicateKeys(keys: null));
         ClassicAssert.IsFalse(SettingsGuard.HasDuplicateKeys(["key1"]));
         ClassicAssert.IsFalse(SettingsGuard.HasDuplicateKeys(["key1", "key2", ""]));
         ClassicAssert.IsTrue(SettingsGuard.HasDuplicateKeys(["key1", "key1"]));
@@ -158,7 +158,7 @@ public class SettingsGuardTests
     {
         var chain = new List<string> { "Gemini:gemini-2.5-flash", "OpenAI:gpt-4o-mini" };
 
-        ClassicAssert.IsTrue(SettingsGuard.IsPinnedModelInFallbackChain(chain, null));
+        ClassicAssert.IsTrue(SettingsGuard.IsPinnedModelInFallbackChain(chain, pinnedModel: null));
         ClassicAssert.IsTrue(SettingsGuard.IsPinnedModelInFallbackChain(chain, ""));
         ClassicAssert.IsTrue(SettingsGuard.IsPinnedModelInFallbackChain(chain, "Gemini:gemini-2.5-flash"));
         ClassicAssert.IsFalse(SettingsGuard.IsPinnedModelInFallbackChain(chain, "DeepSeek:deepseek-chat"));

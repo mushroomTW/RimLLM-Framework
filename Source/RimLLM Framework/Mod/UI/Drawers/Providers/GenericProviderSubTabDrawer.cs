@@ -42,61 +42,14 @@ public static class GenericProviderSubTabDrawer
 
     public static void DrawGenericProviderSettings(Listing_Standard listing, string providerId)
     {
-        bool enabled = Settings.IsProviderEnabled(providerId);
-        bool prevEnabled = enabled;
-        listing.CheckboxLabeled("RimLLM_EnableProvider".Translate(), ref enabled);
-        if (enabled != prevEnabled)
-        {
-            if (!enabled)
-            {
-                int affected = SettingsGuard.CountFallbackEntriesForProvider(Settings.FallbackChain, providerId);
-                if (affected > 0)
-                {
-                    bool breaksAll = SettingsGuard.WouldBreakSetupIfDisabled(Settings, Settings.FallbackChain, providerId);
-                    string confirmMsg = breaksAll
-                        ? "RimLLM_ConfirmDisableLastProvider".Translate(affected)
-                        : "RimLLM_ConfirmDisableProviderInChain".Translate(affected);
-                    RimLLMUIStyle.ConfirmAction(confirmMsg, () =>
-                    {
-                        Settings.SetProviderEnabled(providerId, false);
-                        Settings.Write();
-                    });
-                }
-                else
-                {
-                    Settings.SetProviderEnabled(providerId, false);
-                    Settings.Write();
-                }
-            }
-            else
-            {
-                Settings.SetProviderEnabled(providerId, true);
-                Settings.Write();
-            }
-        }
+        DrawProviderEnabledToggle(listing, providerId);
         if (!Settings.IsProviderEnabled(providerId)) return;
 
         DrawApiKeyList(listing, providerId);
 
         if (ProviderIds.HasCustomEndpoint(providerId))
         {
-            string defaultEndpoint = providerId == ProviderIds.Player2
-                ? Player2Provider.LocalDefaultEndpoint
-                : LocalEndpointProbe.LmStudioBaseUrl;
-            string? endpoint = Settings.GetEndpoint(providerId, defaultEndpoint);
-            listing.Label("RimLLM_ApiEndpoint".Translate());
-            string newEndpoint = SettingsGuard.SanitizeEndpointUrl(listing.TextEntry(endpoint));
-            if (!string.Equals(newEndpoint, endpoint ?? string.Empty, StringComparison.Ordinal))
-            {
-                Settings.SetEndpoint(providerId, newEndpoint);
-                Settings.Write();
-            }
-            RimLLMUIStyle.DrawEndpointValidationBanner(listing, newEndpoint);
-            if (providerId == ProviderIds.OpenAICompatible)
-            {
-                DrawLocalDetectionControls(listing, providerId);
-            }
-            listing.Gap(8f);
+            DrawEndpointSection(listing, providerId);
         }
         else
         {
@@ -104,29 +57,111 @@ public static class GenericProviderSubTabDrawer
         }
 
         DrawModelListSection(listing, providerId);
-
         DrawFetchModelsButton(listing, providerId);
-
         listing.Gap(12f);
-
         DrawProviderCallStats(listing, providerId);
-
         DrawConnectionTest(listing, providerId);
-
         listing.GapLine(4f);
+    }
+
+    private static void DrawProviderEnabledToggle(Listing_Standard listing, string providerId)
+    {
+        bool enabled = Settings.IsProviderEnabled(providerId);
+        bool prevEnabled = enabled;
+        listing.CheckboxLabeled("RimLLM_EnableProvider".Translate(), ref enabled);
+        if (enabled == prevEnabled) return;
+
+        if (enabled)
+        {
+            Settings.SetProviderEnabled(providerId, enabled: true);
+            Settings.Write();
+            return;
+        }
+
+        int affected = SettingsGuard.CountFallbackEntriesForProvider(Settings.FallbackChain, providerId);
+        if (affected <= 0)
+        {
+            Settings.SetProviderEnabled(providerId, enabled: false);
+            Settings.Write();
+            return;
+        }
+
+        bool breaksAll = SettingsGuard.WouldBreakSetupIfDisabled(Settings, Settings.FallbackChain, providerId);
+        string confirmMsg = breaksAll
+            ? "RimLLM_ConfirmDisableLastProvider".Translate(affected)
+            : "RimLLM_ConfirmDisableProviderInChain".Translate(affected);
+        RimLLMUIStyle.ConfirmAction(confirmMsg, () =>
+        {
+            Settings.SetProviderEnabled(providerId, enabled: false);
+            Settings.Write();
+        });
+    }
+
+    private static void DrawEndpointSection(Listing_Standard listing, string providerId)
+    {
+        string defaultEndpoint = providerId == ProviderIds.Player2
+            ? Player2Provider.LocalDefaultEndpoint
+            : LocalEndpointProbe.LmStudioBaseUrl;
+        string? endpoint = Settings.GetEndpoint(providerId, defaultEndpoint);
+        listing.Label("RimLLM_ApiEndpoint".Translate());
+        string newEndpoint = SettingsGuard.SanitizeEndpointUrl(listing.TextEntry(endpoint));
+        if (!string.Equals(newEndpoint, endpoint ?? string.Empty, StringComparison.Ordinal))
+        {
+            Settings.SetEndpoint(providerId, newEndpoint);
+            Settings.Write();
+        }
+        RimLLMUIStyle.DrawEndpointValidationBanner(listing, newEndpoint);
+        if (providerId == ProviderIds.OpenAICompatible)
+        {
+            DrawLocalDetectionControls(listing, providerId);
+        }
+        listing.Gap(8f);
     }
 
     private static void DrawApiKeyList(Listing_Standard listing, string providerId)
     {
         string rawApiKey = Settings.GetApiKey(providerId);
-        var keys = new List<string>(rawApiKey.Split(RimLLMFrameworkSettings.ApiKeySeparators, StringSplitOptions.None));
-        if (keys.Count == 0 || (keys.Count == 1 && string.IsNullOrEmpty(keys[0])))
-        {
-            keys = [""];
-        }
+        List<string> keys = LoadApiKeys(rawApiKey);
 
         listing.Label("RimLLM_ApiKey".Translate());
 
+        int keyToDelete = DrawApiKeyRows(listing, providerId, keys);
+        if (keyToDelete != -1)
+        {
+            HandleApiKeyDeletion(providerId, keys, keyToDelete);
+        }
+
+        Rect addKeyRowRect = listing.GetRect(28f);
+        Rect addKeyBtnRect = new(addKeyRowRect.x, addKeyRowRect.y, 140f, addKeyRowRect.height);
+        if (Widgets.ButtonText(addKeyBtnRect, "RimLLM_AddApiKeyBtn".Translate()))
+        {
+            keys.Add("");
+            ResetRevealedKeys(providerId);
+        }
+        listing.Gap(8f);
+
+        string newRawKey = string.Join(',', keys);
+        if (!string.Equals(newRawKey, rawApiKey, StringComparison.Ordinal))
+        {
+            Settings.SetApiKey(providerId, newRawKey);
+            Settings.Write();
+        }
+
+        DrawApiKeyWarnings(listing, providerId, keys);
+    }
+
+    private static List<string> LoadApiKeys(string rawApiKey)
+    {
+        var keys = new List<string>(rawApiKey.Split(RimLLMFrameworkSettings.ApiKeySeparators, StringSplitOptions.None));
+        if (keys.Count == 0 || (keys.Count == 1 && string.IsNullOrEmpty(keys[0])))
+        {
+            return [""];
+        }
+        return keys;
+    }
+
+    private static int DrawApiKeyRows(Listing_Standard listing, string providerId, List<string> keys)
+    {
         int keyToDelete = -1;
         for (int i = 0; i < keys.Count; i++)
         {
@@ -150,50 +185,38 @@ public static class GenericProviderSubTabDrawer
             }
             listing.Gap(4f);
         }
+        return keyToDelete;
+    }
 
-        if (keyToDelete != -1)
+    private static void HandleApiKeyDeletion(string providerId, List<string> keys, int indexToDelete)
+    {
+        if (string.IsNullOrWhiteSpace(keys[indexToDelete]))
         {
-            int indexToDelete = keyToDelete;
-            string deletingValue = keys[indexToDelete];
-            if (string.IsNullOrWhiteSpace(deletingValue))
+            RemoveApiKeyAt(keys, indexToDelete, providerId);
+            return;
+        }
+
+        RimLLMUIStyle.ConfirmAction("RimLLM_ConfirmDeleteApiKey".Translate(), () =>
+        {
+            List<string> latest = LoadApiKeys(Settings.GetApiKey(providerId));
+            if (indexToDelete < latest.Count)
             {
-                keys.RemoveAt(indexToDelete);
-                if (keys.Count == 0) keys.Add("");
-                ResetRevealedKeys(providerId);
+                RemoveApiKeyAt(latest, indexToDelete, providerId);
+                Settings.SetApiKey(providerId, string.Join(',', latest));
+                Settings.Write();
             }
-            else
-            {
-                RimLLMUIStyle.ConfirmAction("RimLLM_ConfirmDeleteApiKey".Translate(), () =>
-                {
-                    var latest = new List<string>(Settings.GetApiKey(providerId).Split(RimLLMFrameworkSettings.ApiKeySeparators, StringSplitOptions.None));
-                    if (indexToDelete < latest.Count)
-                    {
-                        latest.RemoveAt(indexToDelete);
-                        if (latest.Count == 0) latest.Add("");
-                        ResetRevealedKeys(providerId);
-                        Settings.SetApiKey(providerId, string.Join(',', latest));
-                        Settings.Write();
-                    }
-                });
-            }
-        }
+        });
+    }
 
-        Rect addKeyRowRect = listing.GetRect(28f);
-        Rect addKeyBtnRect = new(addKeyRowRect.x, addKeyRowRect.y, 140f, addKeyRowRect.height);
-        if (Widgets.ButtonText(addKeyBtnRect, "RimLLM_AddApiKeyBtn".Translate()))
-        {
-            keys.Add("");
-            ResetRevealedKeys(providerId);
-        }
-        listing.Gap(8f);
+    private static void RemoveApiKeyAt(List<string> keys, int index, string providerId)
+    {
+        keys.RemoveAt(index);
+        if (keys.Count == 0) keys.Add("");
+        ResetRevealedKeys(providerId);
+    }
 
-        string newRawKey = string.Join(',', keys);
-        if (!string.Equals(newRawKey, rawApiKey, StringComparison.Ordinal))
-        {
-            Settings.SetApiKey(providerId, newRawKey);
-            Settings.Write();
-        }
-
+    private static void DrawApiKeyWarnings(Listing_Standard listing, string providerId, List<string> keys)
+    {
         // 防呆提示：檢查是否疑似誤貼其他供應商金鑰或有重複金鑰
         string? mismatchedProvider = null;
         foreach (string k in keys)

@@ -161,26 +161,39 @@ internal static class SettingsGuard
         return false;
     }
 
+    // 本機 / 自訂相容端點可能串接任意代理或自訂服務，不強制比對前綴
+    private static readonly HashSet<string> LocalOrCustomProviders = new(StringComparer.Ordinal)
+    {
+        ProviderIds.OpenAICompatible,
+        ProviderIds.Player2,
+        "LocalAPI_OpenAI",
+        "LocalAPI_Ollama",
+        "Ollama",
+        "Unsloth",
+        "Local",
+        "TypeSafeAI",
+    };
+
+    private readonly record struct KeyPrefixRule(string Prefix, string? ExpectedProvider, string? Alias, string DisplayName, int MinLength = 0);
+
+    private static readonly KeyPrefixRule[] KeyPrefixRules =
+    [
+        new("AIza", ProviderIds.Gemini, "Google", "Google Gemini", MinLength: 20),
+        new("sk-or-v1-", ProviderIds.OpenRouter, Alias: null, "OpenRouter"),
+        new("gsk_", ProviderIds.Groq, Alias: null, "Groq"),
+        new("xai-", ProviderIds.Grok, Alias: null, "Grok (xAI)"),
+        new("nvapi-", ProviderIds.Nvidia, Alias: null, "NVIDIA"),
+        new("sk-proj-", ProviderIds.OpenAI, Alias: null, "OpenAI"),
+        new("sk-ant-", ExpectedProvider: null, Alias: null, "Anthropic"),
+    ];
+
     /// <summary>
     /// 依常見且具辨識度的金鑰前綴，偵測是否疑似將其他供應商的金鑰誤填至此欄位。
     /// 回傳疑似所屬的供應商名稱；若相符、無法判定或為自訂相容端點則回傳 null。
     /// </summary>
     public static string? DetectMismatchedKeyProvider(string? providerId, string? apiKey)
     {
-        if (string.IsNullOrWhiteSpace(providerId))
-        {
-            return null;
-        }
-
-        // 本機 / 自訂相容端點可能串接任意代理或自訂服務，不強制比對前綴
-        if (string.Equals(providerId, ProviderIds.OpenAICompatible, StringComparison.Ordinal) ||
-            string.Equals(providerId, ProviderIds.Player2, StringComparison.Ordinal) ||
-            string.Equals(providerId, "LocalAPI_OpenAI", StringComparison.Ordinal) ||
-            string.Equals(providerId, "LocalAPI_Ollama", StringComparison.Ordinal) ||
-            string.Equals(providerId, "Ollama", StringComparison.Ordinal) ||
-            string.Equals(providerId, "Unsloth", StringComparison.Ordinal) ||
-            string.Equals(providerId, "Local", StringComparison.Ordinal) ||
-            string.Equals(providerId, "TypeSafeAI", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(providerId) || LocalOrCustomProviders.Contains(providerId))
         {
             return null;
         }
@@ -191,39 +204,14 @@ internal static class SettingsGuard
             return null;
         }
 
-        if (key.StartsWith("AIza", StringComparison.Ordinal) && key.Length >= 20)
+        foreach (KeyPrefixRule rule in KeyPrefixRules)
         {
-            return IsSameProvider(providerId, ProviderIds.Gemini, "Google") ? null : "Google Gemini";
-        }
-
-        if (key.StartsWith("sk-or-v1-", StringComparison.Ordinal))
-        {
-            return IsSameProvider(providerId, ProviderIds.OpenRouter) ? null : "OpenRouter";
-        }
-
-        if (key.StartsWith("gsk_", StringComparison.Ordinal))
-        {
-            return IsSameProvider(providerId, ProviderIds.Groq) ? null : "Groq";
-        }
-
-        if (key.StartsWith("xai-", StringComparison.Ordinal))
-        {
-            return IsSameProvider(providerId, ProviderIds.Grok) ? null : "Grok (xAI)";
-        }
-
-        if (key.StartsWith("nvapi-", StringComparison.Ordinal))
-        {
-            return IsSameProvider(providerId, ProviderIds.Nvidia) ? null : "NVIDIA";
-        }
-
-        if (key.StartsWith("sk-proj-", StringComparison.Ordinal))
-        {
-            return IsSameProvider(providerId, ProviderIds.OpenAI) ? null : "OpenAI";
-        }
-
-        if (key.StartsWith("sk-ant-", StringComparison.Ordinal))
-        {
-            return "Anthropic";
+            if (key.StartsWith(rule.Prefix, StringComparison.Ordinal) && key.Length >= rule.MinLength)
+            {
+                return rule.ExpectedProvider != null && IsSameProvider(providerId, rule.ExpectedProvider, rule.Alias)
+                    ? null
+                    : rule.DisplayName;
+            }
         }
 
         return null;
