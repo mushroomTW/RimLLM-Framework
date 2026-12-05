@@ -314,7 +314,7 @@
   <RimLLM_SetupPickTitle>第 1 步：你想用哪一家 AI？</RimLLM_SetupPickTitle>
   <RimLLM_SetupDesc_Gemini>免費，一把金鑰可設好對話、嵌入模型、決策三種模型</RimLLM_SetupDesc_Gemini>
   <RimLLM_SetupDesc_DeepSeek>很便宜，中文很好</RimLLM_SetupDesc_DeepSeek>
-  <RimLLM_SetupDesc_OpenRouter>一把金鑰用很多種模型</RimLLM_SetupDesc_OpenRouter>
+  <RimLLM_SetupDesc_OpenRouter>一把金鑰用很多種模型，三種模型都能設</RimLLM_SetupDesc_OpenRouter>
   <RimLLM_SetupDesc_OpenAI>OpenAI 官方服務，要付費</RimLLM_SetupDesc_OpenAI>
   <RimLLM_SetupDesc_Player2>裝好 Player2 App 就能用</RimLLM_SetupDesc_Player2>
   <RimLLM_SetupDesc_Local>Ollama、LM Studio 等</RimLLM_SetupDesc_Local>
@@ -381,9 +381,9 @@
   <RimLLM_DecisionInheritedKeyHint>&lt;color=grey&gt;✓ 已自動繼承主 API 金鑰&lt;/color&gt;</RimLLM_DecisionInheritedKeyHint>
   <RimLLM_SetupStep4>④ 測試</RimLLM_SetupStep4>
   <RimLLM_SetupModelsTitle>第 3 步：選模型</RimLLM_SetupModelsTitle>
-  <RimLLM_SetupModelsHelp>從 AI 公司提供的清單挑一個對話模型。框架不會替你預選模型。</RimLLM_SetupModelsHelp>
+  <RimLLM_SetupModelsHelp>從 AI 公司提供的清單挑一個語言模型。框架不會替你預選模型。</RimLLM_SetupModelsHelp>
   <RimLLM_SetupRetryFetchBtn>重新取得清單</RimLLM_SetupRetryFetchBtn>
-  <RimLLM_SetupChatModel>對話模型</RimLLM_SetupChatModel>
+  <RimLLM_SetupChatModel>語言模型</RimLLM_SetupChatModel>
   <RimLLM_SetupChooseModelBtn>選擇模型</RimLLM_SetupChooseModelBtn>
   <RimLLM_SelectModelPlaceholder>（尚未選擇）</RimLLM_SelectModelPlaceholder>
   <RimLLM_SetupManualModelLabel>沒有模型清單可選，請直接輸入模型名稱：</RimLLM_SetupManualModelLabel>
