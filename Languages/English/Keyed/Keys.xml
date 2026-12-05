@@ -402,4 +402,60 @@ Usage stats are kept.</RimLLM_HomeResetAllConfirm>
   <RimLLM_FallbackChainEmpty>No fallback yet: {0} is the only provider. Select another provider and add it to the chain.</RimLLM_FallbackChainEmpty>
   <RimLLM_FallbackChainSummary>Order tried: {0}. If one fails, the next one is used.</RimLLM_FallbackChainSummary>
   <RimLLM_ChatEmptyHint>(No chat history yet. Type a test message below.)</RimLLM_ChatEmptyHint>
+  <RimLLM_TabDecisionTest>Try Decisions</RimLLM_TabDecisionTest>
+  <RimLLM_DecisionTestTitle>Decision Model Test</RimLLM_DecisionTestTitle>
+  <RimLLM_DecisionTestModeNoul>Yes / No</RimLLM_DecisionTestModeNoul>
+  <RimLLM_DecisionTestModeChoice>Choice</RimLLM_DecisionTestModeChoice>
+  <RimLLM_DecisionTestModeScore>Score</RimLLM_DecisionTestModeScore>
+  <RimLLM_DecisionTestModeNoulDesc>Answers yes or no, with the probability of yes.</RimLLM_DecisionTestModeNoulDesc>
+  <RimLLM_DecisionTestModeChoiceDesc>Picks one option, with a probability for each option.</RimLLM_DecisionTestModeChoiceDesc>
+  <RimLLM_DecisionTestModeScoreDesc>Rates on ordered levels, with a probability for each level.</RimLLM_DecisionTestModeScoreDesc>
+  <RimLLM_DecisionTestExamples>Examples</RimLLM_DecisionTestExamples>
+  <RimLLM_DecisionTestModelDefault>Default ({0})</RimLLM_DecisionTestModelDefault>
+  <RimLLM_DecisionTestModelNone>No decision model selected</RimLLM_DecisionTestModelNone>
+  <RimLLM_DecisionTestQuestionHeader>Question</RimLLM_DecisionTestQuestionHeader>
+  <RimLLM_DecisionTestResultHeader>Result</RimLLM_DecisionTestResultHeader>
+  <RimLLM_DecisionTestForm>Form</RimLLM_DecisionTestForm>
+  <RimLLM_DecisionTestPreview>Preview</RimLLM_DecisionTestPreview>
+  <RimLLM_DecisionTestState>State</RimLLM_DecisionTestState>
+  <RimLLM_DecisionTestStateHint>The text to decide on. Plain text or JSON.</RimLLM_DecisionTestStateHint>
+  <RimLLM_DecisionTestQuestion>Question</RimLLM_DecisionTestQuestion>
+  <RimLLM_DecisionTestQuestionHint>What the model should decide.</RimLLM_DecisionTestQuestionHint>
+  <RimLLM_DecisionTestCriteria>Criteria</RimLLM_DecisionTestCriteria>
+  <RimLLM_DecisionTestCriteriaHint>Optional. What counts as yes, and what counts as no.</RimLLM_DecisionTestCriteriaHint>
+  <RimLLM_DecisionTestWhenYes>When yes</RimLLM_DecisionTestWhenYes>
+  <RimLLM_DecisionTestWhenNo>When no</RimLLM_DecisionTestWhenNo>
+  <RimLLM_DecisionTestOptions>Options</RimLLM_DecisionTestOptions>
+  <RimLLM_DecisionTestOptionsHint>At least two. Labels are required and must be unique; descriptions are optional.</RimLLM_DecisionTestOptionsHint>
+  <RimLLM_DecisionTestOptionLabel>Label</RimLLM_DecisionTestOptionLabel>
+  <RimLLM_DecisionTestOptionDesc>Description</RimLLM_DecisionTestOptionDesc>
+  <RimLLM_DecisionTestAddOption>+ Add option</RimLLM_DecisionTestAddOption>
+  <RimLLM_DecisionTestLevels>Levels</RimLLM_DecisionTestLevels>
+  <RimLLM_DecisionTestLevelsHint>Ordered from lowest (0) to highest. At least two.</RimLLM_DecisionTestLevelsHint>
+  <RimLLM_DecisionTestAddLevel>+ Add level</RimLLM_DecisionTestAddLevel>
+  <RimLLM_DecisionTestRun>Run decision</RimLLM_DecisionTestRun>
+  <RimLLM_DecisionTestRunning>Deciding</RimLLM_DecisionTestRunning>
+  <RimLLM_DecisionTestCancelled>Cancelled.</RimLLM_DecisionTestCancelled>
+  <RimLLM_DecisionTestEmpty>No result yet</RimLLM_DecisionTestEmpty>
+  <RimLLM_DecisionTestEmptyHint>Press "Run decision" or Ctrl+Enter.</RimLLM_DecisionTestEmptyHint>
+  <RimLLM_DecisionTestNeedState>Fill in the state first.</RimLLM_DecisionTestNeedState>
+  <RimLLM_DecisionTestNeedQuestion>Fill in the question first.</RimLLM_DecisionTestNeedQuestion>
+  <RimLLM_DecisionTestNeedOptions>At least two unique option labels are needed.</RimLLM_DecisionTestNeedOptions>
+  <RimLLM_DecisionTestNeedLevels>At least two levels are needed.</RimLLM_DecisionTestNeedLevels>
+  <RimLLM_DecisionTestYes>Yes</RimLLM_DecisionTestYes>
+  <RimLLM_DecisionTestNo>No</RimLLM_DecisionTestNo>
+  <RimLLM_DecisionTestYesProbability>Probability of yes: {0}</RimLLM_DecisionTestYesProbability>
+  <RimLLM_DecisionTestConfidence>Confidence: {0}</RimLLM_DecisionTestConfidence>
+  <RimLLM_DecisionTestScoreValue>Score {0} (0 – {1})</RimLLM_DecisionTestScoreValue>
+  <RimLLM_DecisionTestMeta>{0} · {1} in / {2} out tokens · {3} ms</RimLLM_DecisionTestMeta>
+  <RimLLM_DecisionTestCopyJson>Copy JSON</RimLLM_DecisionTestCopyJson>
+  <RimLLM_DecisionPreset_RaidRetreat>Raid: fall back to the killbox?</RimLLM_DecisionPreset_RaidRetreat>
+  <RimLLM_DecisionPreset_MentalBreak>Mental break risk</RimLLM_DecisionPreset_MentalBreak>
+  <RimLLM_DecisionPreset_TraderInjection>Prompt injection in a trader message</RimLLM_DecisionPreset_TraderInjection>
+  <RimLLM_DecisionPreset_JobAssignment>First job for a new colonist</RimLLM_DecisionPreset_JobAssignment>
+  <RimLLM_DecisionPreset_SocialTone>Tone of a social interaction</RimLLM_DecisionPreset_SocialTone>
+  <RimLLM_DecisionPreset_TriagePriority>Which crisis to handle first</RimLLM_DecisionPreset_TriagePriority>
+  <RimLLM_DecisionPreset_ThreatLevel>Raid threat level</RimLLM_DecisionPreset_ThreatLevel>
+  <RimLLM_DecisionPreset_InjurySeverity>Injury treatment urgency</RimLLM_DecisionPreset_InjurySeverity>
+  <RimLLM_DecisionPreset_FoodSecurity>Food security through winter</RimLLM_DecisionPreset_FoodSecurity>
 </LanguageData>

@@ -402,4 +402,60 @@
   <RimLLM_FallbackChainEmpty>目前沒有備援：只有 {0}。選取其他供應商並加入備援鏈。</RimLLM_FallbackChainEmpty>
   <RimLLM_FallbackChainSummary>嘗試順序：{0}。其中一個失敗時改用下一個。</RimLLM_FallbackChainSummary>
   <RimLLM_ChatEmptyHint>（目前尚無對話記錄，請在下方輸入測試訊息）</RimLLM_ChatEmptyHint>
+  <RimLLM_TabDecisionTest>試用決策</RimLLM_TabDecisionTest>
+  <RimLLM_DecisionTestTitle>決策模型測試介面</RimLLM_DecisionTestTitle>
+  <RimLLM_DecisionTestModeNoul>是 / 否</RimLLM_DecisionTestModeNoul>
+  <RimLLM_DecisionTestModeChoice>選擇</RimLLM_DecisionTestModeChoice>
+  <RimLLM_DecisionTestModeScore>評分</RimLLM_DecisionTestModeScore>
+  <RimLLM_DecisionTestModeNoulDesc>回答是或否，並附上「是」的機率。</RimLLM_DecisionTestModeNoulDesc>
+  <RimLLM_DecisionTestModeChoiceDesc>從選項中挑一個，並附上每個選項的機率。</RimLLM_DecisionTestModeChoiceDesc>
+  <RimLLM_DecisionTestModeScoreDesc>在由低到高的等級上評分，並附上每個等級的機率。</RimLLM_DecisionTestModeScoreDesc>
+  <RimLLM_DecisionTestExamples>範例</RimLLM_DecisionTestExamples>
+  <RimLLM_DecisionTestModelDefault>預設（{0}）</RimLLM_DecisionTestModelDefault>
+  <RimLLM_DecisionTestModelNone>尚未選擇決策模型</RimLLM_DecisionTestModelNone>
+  <RimLLM_DecisionTestQuestionHeader>問題</RimLLM_DecisionTestQuestionHeader>
+  <RimLLM_DecisionTestResultHeader>結果</RimLLM_DecisionTestResultHeader>
+  <RimLLM_DecisionTestForm>表單</RimLLM_DecisionTestForm>
+  <RimLLM_DecisionTestPreview>預覽</RimLLM_DecisionTestPreview>
+  <RimLLM_DecisionTestState>狀態</RimLLM_DecisionTestState>
+  <RimLLM_DecisionTestStateHint>要據以決定的文字，可為純文字或 JSON。</RimLLM_DecisionTestStateHint>
+  <RimLLM_DecisionTestQuestion>問題</RimLLM_DecisionTestQuestion>
+  <RimLLM_DecisionTestQuestionHint>模型要決定的事項。</RimLLM_DecisionTestQuestionHint>
+  <RimLLM_DecisionTestCriteria>條件</RimLLM_DecisionTestCriteria>
+  <RimLLM_DecisionTestCriteriaHint>選填。哪些情況算「是」，哪些算「否」。</RimLLM_DecisionTestCriteriaHint>
+  <RimLLM_DecisionTestWhenYes>何時為是</RimLLM_DecisionTestWhenYes>
+  <RimLLM_DecisionTestWhenNo>何時為否</RimLLM_DecisionTestWhenNo>
+  <RimLLM_DecisionTestOptions>選項</RimLLM_DecisionTestOptions>
+  <RimLLM_DecisionTestOptionsHint>至少兩個。標籤必填且不可重複，說明選填。</RimLLM_DecisionTestOptionsHint>
+  <RimLLM_DecisionTestOptionLabel>標籤</RimLLM_DecisionTestOptionLabel>
+  <RimLLM_DecisionTestOptionDesc>說明</RimLLM_DecisionTestOptionDesc>
+  <RimLLM_DecisionTestAddOption>+ 新增選項</RimLLM_DecisionTestAddOption>
+  <RimLLM_DecisionTestLevels>等級</RimLLM_DecisionTestLevels>
+  <RimLLM_DecisionTestLevelsHint>由低（0）到高排列，至少兩個。</RimLLM_DecisionTestLevelsHint>
+  <RimLLM_DecisionTestAddLevel>+ 新增等級</RimLLM_DecisionTestAddLevel>
+  <RimLLM_DecisionTestRun>執行決策</RimLLM_DecisionTestRun>
+  <RimLLM_DecisionTestRunning>決策中</RimLLM_DecisionTestRunning>
+  <RimLLM_DecisionTestCancelled>已取消。</RimLLM_DecisionTestCancelled>
+  <RimLLM_DecisionTestEmpty>尚無結果</RimLLM_DecisionTestEmpty>
+  <RimLLM_DecisionTestEmptyHint>按下「執行決策」或 Ctrl+Enter。</RimLLM_DecisionTestEmptyHint>
+  <RimLLM_DecisionTestNeedState>請先填寫狀態。</RimLLM_DecisionTestNeedState>
+  <RimLLM_DecisionTestNeedQuestion>請先填寫問題。</RimLLM_DecisionTestNeedQuestion>
+  <RimLLM_DecisionTestNeedOptions>至少需要兩個不重複的選項標籤。</RimLLM_DecisionTestNeedOptions>
+  <RimLLM_DecisionTestNeedLevels>至少需要兩個等級。</RimLLM_DecisionTestNeedLevels>
+  <RimLLM_DecisionTestYes>是</RimLLM_DecisionTestYes>
+  <RimLLM_DecisionTestNo>否</RimLLM_DecisionTestNo>
+  <RimLLM_DecisionTestYesProbability>「是」的機率：{0}</RimLLM_DecisionTestYesProbability>
+  <RimLLM_DecisionTestConfidence>確定度：{0}</RimLLM_DecisionTestConfidence>
+  <RimLLM_DecisionTestScoreValue>分數 {0}（0 – {1}）</RimLLM_DecisionTestScoreValue>
+  <RimLLM_DecisionTestMeta>{0} · 輸入 {1} / 輸出 {2} tokens · {3} ms</RimLLM_DecisionTestMeta>
+  <RimLLM_DecisionTestCopyJson>複製 JSON</RimLLM_DecisionTestCopyJson>
+  <RimLLM_DecisionPreset_RaidRetreat>襲擊：退守殺戮區？</RimLLM_DecisionPreset_RaidRetreat>
+  <RimLLM_DecisionPreset_MentalBreak>精神崩潰風險</RimLLM_DecisionPreset_MentalBreak>
+  <RimLLM_DecisionPreset_TraderInjection>商人訊息的提示注入</RimLLM_DecisionPreset_TraderInjection>
+  <RimLLM_DecisionPreset_JobAssignment>新殖民者先做什麼工作</RimLLM_DecisionPreset_JobAssignment>
+  <RimLLM_DecisionPreset_SocialTone>社交互動的語氣</RimLLM_DecisionPreset_SocialTone>
+  <RimLLM_DecisionPreset_TriagePriority>多個危機先處理哪個</RimLLM_DecisionPreset_TriagePriority>
+  <RimLLM_DecisionPreset_ThreatLevel>襲擊威脅等級</RimLLM_DecisionPreset_ThreatLevel>
+  <RimLLM_DecisionPreset_InjurySeverity>傷勢治療急迫度</RimLLM_DecisionPreset_InjurySeverity>
+  <RimLLM_DecisionPreset_FoodSecurity>過冬糧食安全</RimLLM_DecisionPreset_FoodSecurity>
 </LanguageData>

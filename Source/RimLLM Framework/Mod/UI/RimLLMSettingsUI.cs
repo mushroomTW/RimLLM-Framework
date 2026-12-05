@@ -14,6 +14,7 @@ public static class RimLLMSettingsUI
     internal const string HomePageId = "Home";
     internal const string SetupPageId = "Setup";
     internal const string ChatTestPageId = "ChatTest";
+    internal const string DecisionTestPageId = "DecisionTest";
     internal const string EmbeddingPageId = "Embedding";
     internal const string DecisionPageId = "Decision";
 
@@ -344,6 +345,13 @@ public static class RimLLMSettingsUI
             Title = () => "RimLLM_ChatTitle".Translate(),
             Draw = ChatTestDrawer.DrawChatTestSettings,
             EstimateHeight = ChatTestDrawer.GetHeight
+        },
+        new() {
+            Id = DecisionTestPageId,
+            MenuLabelKey = "RimLLM_TabDecisionTest",
+            Title = () => "RimLLM_DecisionTestTitle".Translate(),
+            Draw = DecisionTestDrawer.DrawDecisionTest,
+            EstimateHeight = DecisionTestDrawer.GetHeight
         },
         new() {
             Advanced = true,

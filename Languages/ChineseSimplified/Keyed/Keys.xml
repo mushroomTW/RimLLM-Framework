@@ -402,4 +402,60 @@
   <RimLLM_FallbackChainEmpty>目前没有备援：只有 {0}。选中其他供应商并加入备援链。</RimLLM_FallbackChainEmpty>
   <RimLLM_FallbackChainSummary>尝试顺序：{0}。其中一个失败时改用下一个。</RimLLM_FallbackChainSummary>
   <RimLLM_ChatEmptyHint>（目前尚无对话记录，请在下方输入测试消息）</RimLLM_ChatEmptyHint>
+  <RimLLM_TabDecisionTest>试用决策</RimLLM_TabDecisionTest>
+  <RimLLM_DecisionTestTitle>决策模型测试界面</RimLLM_DecisionTestTitle>
+  <RimLLM_DecisionTestModeNoul>是 / 否</RimLLM_DecisionTestModeNoul>
+  <RimLLM_DecisionTestModeChoice>选择</RimLLM_DecisionTestModeChoice>
+  <RimLLM_DecisionTestModeScore>评分</RimLLM_DecisionTestModeScore>
+  <RimLLM_DecisionTestModeNoulDesc>回答是或否，并附上“是”的概率。</RimLLM_DecisionTestModeNoulDesc>
+  <RimLLM_DecisionTestModeChoiceDesc>从选项中挑一个，并附上每个选项的概率。</RimLLM_DecisionTestModeChoiceDesc>
+  <RimLLM_DecisionTestModeScoreDesc>在由低到高的等级上评分，并附上每个等级的概率。</RimLLM_DecisionTestModeScoreDesc>
+  <RimLLM_DecisionTestExamples>示例</RimLLM_DecisionTestExamples>
+  <RimLLM_DecisionTestModelDefault>默认（{0}）</RimLLM_DecisionTestModelDefault>
+  <RimLLM_DecisionTestModelNone>尚未选择决策模型</RimLLM_DecisionTestModelNone>
+  <RimLLM_DecisionTestQuestionHeader>问题</RimLLM_DecisionTestQuestionHeader>
+  <RimLLM_DecisionTestResultHeader>结果</RimLLM_DecisionTestResultHeader>
+  <RimLLM_DecisionTestForm>表单</RimLLM_DecisionTestForm>
+  <RimLLM_DecisionTestPreview>预览</RimLLM_DecisionTestPreview>
+  <RimLLM_DecisionTestState>状态</RimLLM_DecisionTestState>
+  <RimLLM_DecisionTestStateHint>作为决策依据的文本，可以是纯文本或 JSON。</RimLLM_DecisionTestStateHint>
+  <RimLLM_DecisionTestQuestion>问题</RimLLM_DecisionTestQuestion>
+  <RimLLM_DecisionTestQuestionHint>模型要决定的事项。</RimLLM_DecisionTestQuestionHint>
+  <RimLLM_DecisionTestCriteria>条件</RimLLM_DecisionTestCriteria>
+  <RimLLM_DecisionTestCriteriaHint>选填。哪些情况算“是”，哪些算“否”。</RimLLM_DecisionTestCriteriaHint>
+  <RimLLM_DecisionTestWhenYes>何时为是</RimLLM_DecisionTestWhenYes>
+  <RimLLM_DecisionTestWhenNo>何时为否</RimLLM_DecisionTestWhenNo>
+  <RimLLM_DecisionTestOptions>选项</RimLLM_DecisionTestOptions>
+  <RimLLM_DecisionTestOptionsHint>至少两个。标签必填且不可重复，说明选填。</RimLLM_DecisionTestOptionsHint>
+  <RimLLM_DecisionTestOptionLabel>标签</RimLLM_DecisionTestOptionLabel>
+  <RimLLM_DecisionTestOptionDesc>说明</RimLLM_DecisionTestOptionDesc>
+  <RimLLM_DecisionTestAddOption>+ 添加选项</RimLLM_DecisionTestAddOption>
+  <RimLLM_DecisionTestLevels>等级</RimLLM_DecisionTestLevels>
+  <RimLLM_DecisionTestLevelsHint>由低（0）到高排列，至少两个。</RimLLM_DecisionTestLevelsHint>
+  <RimLLM_DecisionTestAddLevel>+ 添加等级</RimLLM_DecisionTestAddLevel>
+  <RimLLM_DecisionTestRun>执行决策</RimLLM_DecisionTestRun>
+  <RimLLM_DecisionTestRunning>决策中</RimLLM_DecisionTestRunning>
+  <RimLLM_DecisionTestCancelled>已取消。</RimLLM_DecisionTestCancelled>
+  <RimLLM_DecisionTestEmpty>尚无结果</RimLLM_DecisionTestEmpty>
+  <RimLLM_DecisionTestEmptyHint>按下“执行决策”或 Ctrl+Enter。</RimLLM_DecisionTestEmptyHint>
+  <RimLLM_DecisionTestNeedState>请先填写状态。</RimLLM_DecisionTestNeedState>
+  <RimLLM_DecisionTestNeedQuestion>请先填写问题。</RimLLM_DecisionTestNeedQuestion>
+  <RimLLM_DecisionTestNeedOptions>至少需要两个不重复的选项标签。</RimLLM_DecisionTestNeedOptions>
+  <RimLLM_DecisionTestNeedLevels>至少需要两个等级。</RimLLM_DecisionTestNeedLevels>
+  <RimLLM_DecisionTestYes>是</RimLLM_DecisionTestYes>
+  <RimLLM_DecisionTestNo>否</RimLLM_DecisionTestNo>
+  <RimLLM_DecisionTestYesProbability>“是”的概率：{0}</RimLLM_DecisionTestYesProbability>
+  <RimLLM_DecisionTestConfidence>确定度：{0}</RimLLM_DecisionTestConfidence>
+  <RimLLM_DecisionTestScoreValue>分数 {0}（0 – {1}）</RimLLM_DecisionTestScoreValue>
+  <RimLLM_DecisionTestMeta>{0} · 输入 {1} / 输出 {2} tokens · {3} ms</RimLLM_DecisionTestMeta>
+  <RimLLM_DecisionTestCopyJson>复制 JSON</RimLLM_DecisionTestCopyJson>
+  <RimLLM_DecisionPreset_RaidRetreat>袭击：退守杀戮区？</RimLLM_DecisionPreset_RaidRetreat>
+  <RimLLM_DecisionPreset_MentalBreak>精神崩溃风险</RimLLM_DecisionPreset_MentalBreak>
+  <RimLLM_DecisionPreset_TraderInjection>商人消息的提示注入</RimLLM_DecisionPreset_TraderInjection>
+  <RimLLM_DecisionPreset_JobAssignment>新殖民者先做什么工作</RimLLM_DecisionPreset_JobAssignment>
+  <RimLLM_DecisionPreset_SocialTone>社交互动的语气</RimLLM_DecisionPreset_SocialTone>
+  <RimLLM_DecisionPreset_TriagePriority>多个危机先处理哪个</RimLLM_DecisionPreset_TriagePriority>
+  <RimLLM_DecisionPreset_ThreatLevel>袭击威胁等级</RimLLM_DecisionPreset_ThreatLevel>
+  <RimLLM_DecisionPreset_InjurySeverity>伤势治疗紧迫度</RimLLM_DecisionPreset_InjurySeverity>
+  <RimLLM_DecisionPreset_FoodSecurity>过冬粮食安全</RimLLM_DecisionPreset_FoodSecurity>
 </LanguageData>
