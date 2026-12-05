@@ -57,16 +57,31 @@ public static class FallbackSettingsDrawer
         Rect downRect = new(itemRect.x + itemRect.width - 75f, itemRect.y, 30f, itemRect.height);
         Rect deleteRect = new(itemRect.x + itemRect.width - 40f, itemRect.y, 30f, itemRect.height);
 
-        Widgets.Label(labelRect, string.Create(CultureInfo.CurrentCulture, $" {i + 1}. <color=cyan>{entry}</color>"));
+        FallbackEntryStatus status = SettingsGuard.EvaluateFallbackEntry(Settings, entry);
+        string statusSuffix = status switch
+        {
+            FallbackEntryStatus.ProviderDisabled => $" <color=#d96b6b>({("RimLLM_FallbackStatusDisabled".Translate())})</color>",
+            FallbackEntryStatus.MissingApiKey => $" <color=#e5b34b>({("RimLLM_FallbackStatusNoKey".Translate())})</color>",
+            _ => string.Empty,
+        };
+        Widgets.Label(labelRect, string.Create(CultureInfo.CurrentCulture, $" {i + 1}. <color=cyan>{entry}</color>{statusSuffix}"));
 
         if (DrawMoveButton(upRect, "▲", chain, i, i - 1)) return true;
         if (DrawMoveButton(downRect, "▼", chain, i, i + 1)) return true;
 
         if (Widgets.ButtonText(deleteRect, "X"))
         {
-            Settings.RemoveFallbackEntry(chain[i]);
-            Settings.Write();
-            return true;
+            string capturedEntry = chain[i];
+            bool breaksSetup = SettingsGuard.WouldBreakSetupIfEntryRemoved(Settings, chain, i);
+            string confirmMsg = breaksSetup
+                ? "RimLLM_ConfirmRemoveLastFallback".Translate(capturedEntry)
+                : "RimLLM_ConfirmRemoveFallback".Translate(capturedEntry);
+            RimLLMUIStyle.ConfirmAction(confirmMsg, () =>
+            {
+                Settings.RemoveFallbackEntry(capturedEntry);
+                Settings.Write();
+            });
+            return false;
         }
 
         return false;

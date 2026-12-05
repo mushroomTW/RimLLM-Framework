@@ -61,8 +61,19 @@ public static class DecisionSettingsDrawer
         string providerId = ActiveDecisionSubTab;
         int modelCount = Settings.GetModelCount(RimLLMDecisionService.GetModelListKey(providerId));
         float modelSectionHeight = modelCount > 0 ? 280f : 70f;
-        float endpointHeight = RimLLMDecisionProviderCatalog.Get(providerId).AllowCustomEndpoint ? 0f : -70f;
-        return 460f + endpointHeight + ProviderFallbackChainControls.Height + modelSectionHeight;
+        bool allowCustomEndpoint = RimLLMDecisionProviderCatalog.Get(providerId).AllowCustomEndpoint;
+        float endpointHeight = allowCustomEndpoint ? 0f : -70f;
+        float warningHeight = 0f;
+        if (SettingsGuard.DetectMismatchedKeyProvider(providerId, Settings.GetDecisionApiKey(providerId)) != null)
+        {
+            warningHeight += 48f;
+        }
+        if (allowCustomEndpoint &&
+            SettingsGuard.ValidateEndpointUrl(Settings.GetDecisionEndpointRaw(providerId)) != EndpointValidation.Valid)
+        {
+            warningHeight += 48f;
+        }
+        return 460f + endpointHeight + ProviderFallbackChainControls.Height + modelSectionHeight + warningHeight;
     }
 
     /// <summary>繪製決策供應商清單。</summary>
@@ -222,13 +233,15 @@ public static class DecisionSettingsDrawer
         Rect revealRect = new(inputRect.xMax + 8f, rowRect.y, 40f, rowRect.height);
 
         bool revealed = RevealedKeys.TryGetValue(providerId, out bool r) && r;
-        string newKey = RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, currentKey, ref revealed);
+        string newKey = SettingsGuard.SanitizeApiKey(RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, currentKey, ref revealed));
         RevealedKeys[providerId] = revealed;
 
         if (newKey != currentKey)
         {
             Settings.SetDecisionApiKey(providerId, newKey);
+            Settings.Write();
         }
+        RimLLMUIStyle.DrawMismatchedKeyWarning(listing, providerId, newKey);
 
         // 本機端點通常不驗證金鑰，留空是正常狀態，不必提醒玩家補上。
         if (string.IsNullOrEmpty(newKey) && !isPlaintext)
@@ -254,11 +267,13 @@ public static class DecisionSettingsDrawer
 
         // 欄位顯示原始輸入；空白代表使用預設端點，玩家可以清空後回到預設值。
         string currentEndpoint = Settings.GetDecisionEndpointRaw(providerId);
-        string newEndpoint = listing.TextEntry(currentEndpoint);
+        string newEndpoint = SettingsGuard.SanitizeEndpointUrl(listing.TextEntry(currentEndpoint));
         if (newEndpoint != currentEndpoint)
         {
-            Settings.SetDecisionEndpoint(providerId, newEndpoint?.Trim());
+            Settings.SetDecisionEndpoint(providerId, newEndpoint);
+            Settings.Write();
         }
+        RimLLMUIStyle.DrawEndpointValidationBanner(listing, newEndpoint);
         listing.Gap(4f);
 
         if (IsPlaintextEndpoint(providerId))
@@ -340,8 +355,28 @@ public static class DecisionSettingsDrawer
         }
     }
 
+    private static bool TryValidateDecisionPreconditions(string providerId, Dictionary<string, string> statusMap)
+    {
+        if (RimLLMDecisionProviderCatalog.Get(providerId).AllowCustomEndpoint &&
+            SettingsGuard.TryGetEndpointErrorKey(Settings.GetDecisionEndpointRaw(providerId), out string? endpointErrorKey))
+        {
+            statusMap[providerId] = endpointErrorKey!.Translate();
+            return false;
+        }
+        if (!RimLLMDecisionService.HasEffectiveApiKey(Settings, providerId) && !IsPlaintextEndpoint(providerId))
+        {
+            statusMap[providerId] = "RimLLM_EnterApiKey".Translate();
+            return false;
+        }
+        return true;
+    }
+
     private static void StartFetchDecisionModels(string providerId)
     {
+        if (!TryValidateDecisionPreconditions(providerId, FetchStatus))
+        {
+            return;
+        }
         Fetching[providerId] = true;
         FetchStatus[providerId] = "RimLLM_Fetching".Translate();
 
@@ -404,6 +439,10 @@ public static class DecisionSettingsDrawer
 
     private static void StartTestDecision(string providerId)
     {
+        if (!TryValidateDecisionPreconditions(providerId, TestStatus))
+        {
+            return;
+        }
         Testing[providerId] = true;
         TestStatus[providerId] = "RimLLM_DecisionTesting".Translate();
 

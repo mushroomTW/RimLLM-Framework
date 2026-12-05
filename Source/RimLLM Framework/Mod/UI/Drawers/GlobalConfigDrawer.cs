@@ -16,6 +16,8 @@ public static class GlobalConfigDrawer
         return 560f;
     }
 
+    private const float LowTimeoutWarningThresholdSeconds = 15f;
+
     public static void DrawGlobalConfigSettings(Listing_Standard listing)
     {
         DrawResetRow(listing);
@@ -30,6 +32,10 @@ public static class GlobalConfigDrawer
         listing.Label("RimLLM_ApiTimeoutLabel".Translate(Mathf.RoundToInt(Settings.ApiTimeout)));
         Settings.ApiTimeout = listing.Slider(Settings.ApiTimeout, ApiTimeouts.MinSeconds, ApiTimeouts.MaxSeconds);
         RimLLMUIStyle.DrawHint(listing, "RimLLM_ApiTimeoutHint".Translate());
+        if (Settings.ApiTimeout < LowTimeoutWarningThresholdSeconds)
+        {
+            RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_LowTimeoutWarn".Translate());
+        }
 
         listing.Label("RimLLM_MaxRetriesLabel".Translate(Settings.MaxRetries));
         float retriesVal = listing.Slider((float)Settings.MaxRetries, 0f, 10f);
@@ -81,8 +87,11 @@ public static class GlobalConfigDrawer
         }
         if (Widgets.ButtonText(new Rect(resetRow.xMax - 180f, resetRow.y, 180f, resetRow.height), "RimLLM_ResetToDefaultsBtn".Translate()))
         {
-            Settings.ResetRequestSettingsToDefaults();
-            Settings.Write();
+            RimLLMUIStyle.ConfirmAction("RimLLM_ConfirmResetRequestSettings".Translate(), () =>
+            {
+                Settings.ResetRequestSettingsToDefaults();
+                Settings.Write();
+            });
         }
         listing.GapLine(10f);
     }

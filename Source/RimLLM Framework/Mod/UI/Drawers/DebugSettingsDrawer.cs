@@ -49,7 +49,8 @@ public static class DebugSettingsDrawer
         {
             statusHeight = 48f;
         }
-        return 690f + 42f + statusHeight;
+        float detailedLogWarnHeight = Settings.DetailedLogging ? 48f : 0f;
+        return 690f + 42f + statusHeight + detailedLogWarnHeight;
     }
 
     public static void DrawDebugSettings(Listing_Standard listing)
@@ -75,6 +76,10 @@ public static class DebugSettingsDrawer
         if (prevDetailedLogging != detailedLogging)
         {
             Settings.Write();
+        }
+        if (Settings.DetailedLogging)
+        {
+            RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_DetailedLoggingWarn".Translate());
         }
         listing.Gap(8f);
 
@@ -205,11 +210,16 @@ public static class DebugSettingsDrawer
             listing.Label("RimLLM_UnpricedUsageNotice".Translate(costManager.UsageTracker.UnpricedUsageCount));
         }
 
-        if (Widgets.ButtonText(resetUsageBtnRect, "RimLLM_ResetUsageBtn".Translate()) &&
-            RimLLMProvider.TryGetManager(out var usageManager))
+        if (Widgets.ButtonText(resetUsageBtnRect, "RimLLM_ResetUsageBtn".Translate()))
         {
-            usageManager.ResetUsage();
-            Messages.Message("RimLLM_MsgUsageReset".Translate(), MessageTypeDefOf.PositiveEvent, historical: false);
+            RimLLMUIStyle.ConfirmAction("RimLLM_ConfirmResetUsage".Translate(), () =>
+            {
+                if (RimLLMProvider.TryGetManager(out var usageManager))
+                {
+                    usageManager.ResetUsage();
+                    Messages.Message("RimLLM_MsgUsageReset".Translate(), MessageTypeDefOf.PositiveEvent, historical: false);
+                }
+            });
         }
     }
 

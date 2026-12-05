@@ -282,12 +282,14 @@ public static class SetupWizardDrawer
         Rect keyRow = listing.GetRect(30f);
         Rect inputRect = new(keyRow.x, keyRow.y, keyRow.width - 48f, keyRow.height);
         Rect revealRect = new(inputRect.xMax + 8f, keyRow.y, 40f, keyRow.height);
-        string edited = RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, raw ?? "", ref _revealKey);
+        string edited = SettingsGuard.SanitizeApiKey(RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, raw ?? "", ref _revealKey));
         if (edited != (raw ?? ""))
         {
-            // 從網頁複製常會多帶空白或換行，直接去掉，免得第三步才失敗。
-            Settings.SetApiKey(id, edited.Trim());
+            // 從網頁複製常會多帶空白、引號、Bearer 前綴或換行，直接去掉，免得第三步才失敗。
+            Settings.SetApiKey(id, edited);
+            Settings.Write();
         }
+        RimLLMUIStyle.DrawMismatchedKeyWarning(listing, id, edited);
         return !string.IsNullOrEmpty(Settings.GetApiKey(id));
     }
 

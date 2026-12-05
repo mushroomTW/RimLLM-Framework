@@ -85,7 +85,15 @@ public static class CompatSettingsDrawer
         foreach (Row row in Rows)
         {
             height += RimLLMUIStyle.StatusRowHeight + RimLLMUIStyle.StatusRowGap;
-            if (ShowsModelPicker(row)) height += ModelRowHeight + RimLLMUIStyle.StatusRowGap;
+            if (ShowsModelPicker(row))
+            {
+                height += ModelRowHeight + RimLLMUIStyle.StatusRowGap;
+                string? pinned = Settings.GetCompatModelPin(row.Target.ModId);
+                if (!SettingsGuard.IsPinnedModelInFallbackChain(Settings.FallbackChain, pinned))
+                {
+                    height += 48f;
+                }
+            }
         }
         return height;
     }
@@ -161,6 +169,11 @@ public static class CompatSettingsDrawer
             if (ShowsModelPicker(row))
             {
                 DrawModelPicker(listing.GetRect(ModelRowHeight), row);
+                string? pinned = Settings.GetCompatModelPin(row.Target.ModId);
+                if (!SettingsGuard.IsPinnedModelInFallbackChain(Settings.FallbackChain, pinned))
+                {
+                    RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_CompatPinnedMissingWarn".Translate(pinned));
+                }
                 listing.Gap(RimLLMUIStyle.StatusRowGap);
             }
         }

@@ -91,7 +91,17 @@ public static class EmbeddingSettingsDrawer
         int modelCount = Settings.GetModelCount(RimLLMEmbeddingService.GetModelListKey(providerId));
         float modelSectionHeight = modelCount > 0 ? 280f : 70f;
         float endpointHeight = IsLocalProvider(providerId) ? 40f : -70f;
-        return 460f + ProviderFallbackChainControls.Height + modelSectionHeight + endpointHeight;
+        float warningHeight = 0f;
+        if (SettingsGuard.DetectMismatchedKeyProvider(providerId, Settings.GetEmbeddingApiKey(providerId)) != null)
+        {
+            warningHeight += 48f;
+        }
+        if (IsLocalProvider(providerId) &&
+            SettingsGuard.ValidateEndpointUrl(Settings.GetEmbeddingEndpointRaw(providerId)) != EndpointValidation.Valid)
+        {
+            warningHeight += 48f;
+        }
+        return 460f + ProviderFallbackChainControls.Height + modelSectionHeight + endpointHeight + warningHeight;
     }
 
     public static void DrawMiddleEmbeddingMenu(Rect rect)
@@ -272,13 +282,16 @@ public static class EmbeddingSettingsDrawer
         Rect revealRect = new(inputRect.xMax + 8f, rowRect.y, 40f, rowRect.height);
 
         bool revealed = RevealedKeys.TryGetValue(providerId, out bool r) && r;
-        string newKey = RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, currentKey, ref revealed);
+        string newKey = SettingsGuard.SanitizeApiKey(RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, currentKey, ref revealed));
         RevealedKeys[providerId] = revealed;
 
         if (newKey != currentKey)
         {
             Settings.SetEmbeddingApiKey(providerId, newKey);
+            Settings.Write();
         }
+
+        RimLLMUIStyle.DrawMismatchedKeyWarning(listing, providerId, newKey);
 
         if (string.IsNullOrEmpty(newKey) && ProviderNeedsApiKey(providerId))
         {
@@ -317,11 +330,13 @@ public static class EmbeddingSettingsDrawer
 
         // 欄位顯示原始輸入值；空白代表使用預設端點，不可回填預設值，否則玩家無法清空重打。
         string currentEndpoint = Settings.GetEmbeddingEndpointRaw(providerId);
-        string newEndpoint = listing.TextEntry(currentEndpoint);
+        string newEndpoint = SettingsGuard.SanitizeEndpointUrl(listing.TextEntry(currentEndpoint));
         if (newEndpoint != currentEndpoint)
         {
-            Settings.SetEmbeddingEndpoint(providerId, newEndpoint?.Trim());
+            Settings.SetEmbeddingEndpoint(providerId, newEndpoint);
+            Settings.Write();
         }
+        RimLLMUIStyle.DrawEndpointValidationBanner(listing, newEndpoint);
 
         if (isLocal)
         {
@@ -465,8 +480,28 @@ public static class EmbeddingSettingsDrawer
         listing.Gap(4f);
     }
 
+    private static bool TryValidateEmbeddingPreconditions(string providerId, Dictionary<string, string> statusMap)
+    {
+        if (IsLocalProvider(providerId) &&
+            SettingsGuard.TryGetEndpointErrorKey(Settings.GetEmbeddingEndpointRaw(providerId), out string? endpointErrorKey))
+        {
+            statusMap[providerId] = endpointErrorKey!.Translate();
+            return false;
+        }
+        if (ProviderNeedsApiKey(providerId) && !HasEffectiveApiKey(providerId))
+        {
+            statusMap[providerId] = "RimLLM_EnterApiKey".Translate();
+            return false;
+        }
+        return true;
+    }
+
     private static void StartFetchEmbeddingModels(string providerId)
     {
+        if (!TryValidateEmbeddingPreconditions(providerId, FetchStatus))
+        {
+            return;
+        }
         Fetching[providerId] = true;
         FetchStatus[providerId] = "RimLLM_Fetching".Translate();
 
@@ -527,6 +562,10 @@ public static class EmbeddingSettingsDrawer
 
     private static void StartTestEmbedding(string providerId)
     {
+        if (!TryValidateEmbeddingPreconditions(providerId, TestStatus))
+        {
+            return;
+        }
         Testing[providerId] = true;
         TestStatus[providerId] = "RimLLM_EmbeddingTesting".Translate();
 

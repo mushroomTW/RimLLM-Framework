@@ -43,9 +43,38 @@ public static class GenericProviderSubTabDrawer
     public static void DrawGenericProviderSettings(Listing_Standard listing, string providerId)
     {
         bool enabled = Settings.IsProviderEnabled(providerId);
+        bool prevEnabled = enabled;
         listing.CheckboxLabeled("RimLLM_EnableProvider".Translate(), ref enabled);
-        Settings.SetProviderEnabled(providerId, enabled);
-        if (!enabled) return;
+        if (enabled != prevEnabled)
+        {
+            if (!enabled)
+            {
+                int affected = SettingsGuard.CountFallbackEntriesForProvider(Settings.FallbackChain, providerId);
+                if (affected > 0)
+                {
+                    bool breaksAll = SettingsGuard.WouldBreakSetupIfDisabled(Settings, Settings.FallbackChain, providerId);
+                    string confirmMsg = breaksAll
+                        ? "RimLLM_ConfirmDisableLastProvider".Translate(affected)
+                        : "RimLLM_ConfirmDisableProviderInChain".Translate(affected);
+                    RimLLMUIStyle.ConfirmAction(confirmMsg, () =>
+                    {
+                        Settings.SetProviderEnabled(providerId, false);
+                        Settings.Write();
+                    });
+                }
+                else
+                {
+                    Settings.SetProviderEnabled(providerId, false);
+                    Settings.Write();
+                }
+            }
+            else
+            {
+                Settings.SetProviderEnabled(providerId, true);
+                Settings.Write();
+            }
+        }
+        if (!Settings.IsProviderEnabled(providerId)) return;
 
         DrawApiKeyList(listing, providerId);
 
@@ -56,8 +85,13 @@ public static class GenericProviderSubTabDrawer
                 : LocalEndpointProbe.LmStudioBaseUrl;
             string? endpoint = Settings.GetEndpoint(providerId, defaultEndpoint);
             listing.Label("RimLLM_ApiEndpoint".Translate());
-            endpoint = listing.TextEntry(endpoint);
-            Settings.SetEndpoint(providerId, endpoint?.Trim());
+            string newEndpoint = SettingsGuard.SanitizeEndpointUrl(listing.TextEntry(endpoint));
+            if (!string.Equals(newEndpoint, endpoint ?? string.Empty, StringComparison.Ordinal))
+            {
+                Settings.SetEndpoint(providerId, newEndpoint);
+                Settings.Write();
+            }
+            RimLLMUIStyle.DrawEndpointValidationBanner(listing, newEndpoint);
             if (providerId == ProviderIds.OpenAICompatible)
             {
                 DrawLocalDetectionControls(listing, providerId);
@@ -107,7 +141,7 @@ public static class GenericProviderSubTabDrawer
             string revealKey = providerId + ":" + i.ToString(CultureInfo.CurrentCulture);
             bool revealed = RevealedKeys.TryGetValue(revealKey, out bool r) && r;
 
-            keys[i] = RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, keys[i], ref revealed);
+            keys[i] = SettingsGuard.SanitizeApiKey(RimLLMUIStyle.DrawMaskableKeyField(inputRect, revealRect, keys[i], ref revealed));
             RevealedKeys[revealKey] = revealed;
 
             if (canDelete && Widgets.ButtonText(deleteRect, "-"))
@@ -119,9 +153,29 @@ public static class GenericProviderSubTabDrawer
 
         if (keyToDelete != -1)
         {
-            keys.RemoveAt(keyToDelete);
-            if (keys.Count == 0) keys.Add("");
-            ResetRevealedKeys(providerId);
+            int indexToDelete = keyToDelete;
+            string deletingValue = keys[indexToDelete];
+            if (string.IsNullOrWhiteSpace(deletingValue))
+            {
+                keys.RemoveAt(indexToDelete);
+                if (keys.Count == 0) keys.Add("");
+                ResetRevealedKeys(providerId);
+            }
+            else
+            {
+                RimLLMUIStyle.ConfirmAction("RimLLM_ConfirmDeleteApiKey".Translate(), () =>
+                {
+                    var latest = new List<string>(Settings.GetApiKey(providerId).Split(RimLLMFrameworkSettings.ApiKeySeparators, StringSplitOptions.None));
+                    if (indexToDelete < latest.Count)
+                    {
+                        latest.RemoveAt(indexToDelete);
+                        if (latest.Count == 0) latest.Add("");
+                        ResetRevealedKeys(providerId);
+                        Settings.SetApiKey(providerId, string.Join(',', latest));
+                        Settings.Write();
+                    }
+                });
+            }
         }
 
         Rect addKeyRowRect = listing.GetRect(28f);
@@ -134,7 +188,27 @@ public static class GenericProviderSubTabDrawer
         listing.Gap(8f);
 
         string newRawKey = string.Join(',', keys);
-        Settings.SetApiKey(providerId, newRawKey);
+        if (!string.Equals(newRawKey, rawApiKey, StringComparison.Ordinal))
+        {
+            Settings.SetApiKey(providerId, newRawKey);
+            Settings.Write();
+        }
+
+        // 防呆提示：檢查是否疑似誤貼其他供應商金鑰或有重複金鑰
+        string? mismatchedProvider = null;
+        foreach (string k in keys)
+        {
+            mismatchedProvider = SettingsGuard.DetectMismatchedKeyProvider(providerId, k);
+            if (mismatchedProvider != null) break;
+        }
+        if (mismatchedProvider != null)
+        {
+            RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_ApiKeyMismatchWarn".Translate(mismatchedProvider));
+        }
+        if (SettingsGuard.HasDuplicateKeys(keys))
+        {
+            RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_DuplicateApiKeyWarn".Translate());
+        }
     }
 
     private static void DrawChinaEndpointToggle(Listing_Standard listing, string providerId)
@@ -471,6 +545,13 @@ public static class GenericProviderSubTabDrawer
     {
         // 免金鑰的供應商不需要金鑰（本地相容介面；Player2 本機 App 模式，雲端模式仍需 p2Key，
         // 因此判斷需代入實際端點）；其餘供應商未填金鑰時不必真的送出請求。
+        if (ProviderIds.HasCustomEndpoint(providerId) &&
+            SettingsGuard.TryGetEndpointErrorKey(Settings.GetEndpoint(providerId, defaultVal: null), out string? endpointErrorKey))
+        {
+            statusMessages[providerId] = endpointErrorKey!.Translate();
+            return;
+        }
+
         if (ProviderIds.RequiresApiKey(providerId, Settings.GetEndpoint(providerId, defaultVal: null)) && string.IsNullOrEmpty(Settings.GetApiKey(providerId)))
         {
             statusMessages[providerId] = "RimLLM_EnterApiKey".Translate();

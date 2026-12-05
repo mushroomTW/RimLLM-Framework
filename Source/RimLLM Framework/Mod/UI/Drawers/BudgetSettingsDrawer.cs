@@ -13,16 +13,22 @@ public static class BudgetSettingsDrawer
 {
     private static RimLLMFrameworkSettings Settings => RimLLMFrameworkMod.Settings;
 
+    private const int PolicyWarnOnly = 1;
+
     public static float GetHeight(float width)
     {
         float height = 280f;
+        if (Settings.DailyTokenBudgetLimit > 0 && Settings.BudgetPolicy == PolicyWarnOnly)
+        {
+            height += 48f;
+        }
         if (Settings.EnableAntiAbuse)
         {
             height += 150f;
         }
         else
         {
-            height += 40f;
+            height += 88f;
         }
         return height;
     }
@@ -43,11 +49,19 @@ public static class BudgetSettingsDrawer
         RimLLMUIStyle.DrawHint(listing, "RimLLM_DailyBudgetLimitHint".Translate());
 
         DrawBudgetPolicy(listing);
+        if (Settings.DailyTokenBudgetLimit > 0 && Settings.BudgetPolicy == PolicyWarnOnly)
+        {
+            RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_BudgetWarnOnlyNotice".Translate());
+        }
 
         bool enableAntiAbuse = Settings.EnableAntiAbuse;
         listing.CheckboxLabeled("RimLLM_EnableAntiAbuseLabel".Translate(), ref enableAntiAbuse);
         Settings.EnableAntiAbuse = enableAntiAbuse;
         RimLLMUIStyle.DrawHint(listing, "RimLLM_EnableAntiAbuseHint".Translate());
+        if (!Settings.EnableAntiAbuse)
+        {
+            RimLLMUIStyle.DrawWarningBanner(listing, "RimLLM_AntiAbuseDisabledWarn".Translate());
+        }
         listing.Gap(6f);
 
         DrawAntiAbuseSliders(listing);
@@ -128,11 +142,14 @@ public static class BudgetSettingsDrawer
         resetBtnRect.width = 180f;
         if (Widgets.ButtonText(resetBtnRect, "RimLLM_ResetDailyCostBtn".Translate()))
         {
-            Settings.DailyAccumulatedTokens = 0;
-            Settings.DailyAccumulatedCost = 0f;
-            Settings.DailyBudgetResetDate = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            Settings.QueueTelemetrySave();
-            Messages.Message("RimLLM_MsgDailyCostReset".Translate(), MessageTypeDefOf.TaskCompletion, historical: false);
+            RimLLMUIStyle.ConfirmAction("RimLLM_ConfirmResetDailyCost".Translate(), () =>
+            {
+                Settings.DailyAccumulatedTokens = 0;
+                Settings.DailyAccumulatedCost = 0f;
+                Settings.DailyBudgetResetDate = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                Settings.QueueTelemetrySave();
+                Messages.Message("RimLLM_MsgDailyCostReset".Translate(), MessageTypeDefOf.TaskCompletion, historical: false);
+            });
         }
     }
 

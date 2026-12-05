@@ -458,4 +458,24 @@ Usage stats are kept.</RimLLM_HomeResetAllConfirm>
   <RimLLM_DecisionPreset_ThreatLevel>Raid threat level</RimLLM_DecisionPreset_ThreatLevel>
   <RimLLM_DecisionPreset_InjurySeverity>Injury treatment urgency</RimLLM_DecisionPreset_InjurySeverity>
   <RimLLM_DecisionPreset_FoodSecurity>Food security through winter</RimLLM_DecisionPreset_FoodSecurity>
+  <!-- ===== Settings Guard / Foolproofing ===== -->
+  <RimLLM_ConfirmDisableLastProvider>Disabling this provider affects {0} entry(ies) in your fallback chain and leaves no other usable provider. AI features will stop working. Disable anyway?</RimLLM_ConfirmDisableLastProvider>
+  <RimLLM_ConfirmDisableProviderInChain>This provider is currently used by {0} entry(ies) in your fallback chain; disabling it will skip those entries. Disable anyway?</RimLLM_ConfirmDisableProviderInChain>
+  <RimLLM_EndpointMissingSchemeWarn>Endpoint URL must start with http:// or https://, otherwise requests will fail.</RimLLM_EndpointMissingSchemeWarn>
+  <RimLLM_EndpointInvalidWarn>Endpoint URL format is invalid. Enter a valid http:// or https:// URL.</RimLLM_EndpointInvalidWarn>
+  <RimLLM_ConfirmDeleteApiKey>Remove this API key?</RimLLM_ConfirmDeleteApiKey>
+  <RimLLM_ApiKeyMismatchWarn>This key prefix looks like a {0} key. Double-check that it is pasted under the right provider.</RimLLM_ApiKeyMismatchWarn>
+  <RimLLM_DuplicateApiKeyWarn>Duplicate API keys detected. Identical keys cannot rotate quota across entries.</RimLLM_DuplicateApiKeyWarn>
+  <RimLLM_FallbackStatusDisabled>Provider disabled</RimLLM_FallbackStatusDisabled>
+  <RimLLM_FallbackStatusNoKey>Missing key</RimLLM_FallbackStatusNoKey>
+  <RimLLM_ConfirmRemoveFallback>Remove "{0}" from the fallback chain? Its level and context window overrides will also be cleared.</RimLLM_ConfirmRemoveFallback>
+  <RimLLM_ConfirmRemoveLastFallback>"{0}" is the last entry in the fallback chain. Removing it leaves no usable AI model. Remove anyway?</RimLLM_ConfirmRemoveLastFallback>
+  <RimLLM_BudgetWarnOnlyNotice>Warn-only policy is active: exceeding the daily token budget only logs a warning and will not block requests.</RimLLM_BudgetWarnOnlyNotice>
+  <RimLLM_AntiAbuseDisabledWarn>Anti-abuse throttling is disabled. Heavy traffic from mods may incur unexpected API charges.</RimLLM_AntiAbuseDisabledWarn>
+  <RimLLM_ConfirmResetDailyCost>Reset today's accumulated token and cost counter to zero? This affects today's budget tracking.</RimLLM_ConfirmResetDailyCost>
+  <RimLLM_LowTimeoutWarn>Timeout is below 15 seconds. Larger or reasoning models may frequently time out.</RimLLM_LowTimeoutWarn>
+  <RimLLM_ConfirmResetRequestSettings>Reset timeout, retry, concurrency, and protocol settings back to defaults?</RimLLM_ConfirmResetRequestSettings>
+  <RimLLM_DetailedLoggingWarn>Detailed logging increases RimWorld log volume and slightly impacts performance. Turn it off after debugging.</RimLLM_DetailedLoggingWarn>
+  <RimLLM_ConfirmResetUsage>Reset accumulated session token and cost statistics?</RimLLM_ConfirmResetUsage>
+  <RimLLM_CompatPinnedMissingWarn>Pinned model "{0}" is not in the current fallback chain and may fail or fall back at runtime.</RimLLM_CompatPinnedMissingWarn>
 </LanguageData>

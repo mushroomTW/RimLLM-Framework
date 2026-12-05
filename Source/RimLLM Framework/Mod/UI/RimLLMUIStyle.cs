@@ -447,4 +447,70 @@ public static class RimLLMUIStyle
         }
         return false;
     }
+
+    /// <summary>
+    /// 繪製防呆警示橫幅（低飽和度底色 + 左側強調色條 + 自動換行文字），用於非阻斷式風險或設定問題提醒。
+    /// </summary>
+    internal static void DrawWarningBanner(Listing_Standard listing, string text, bool isDanger = false)
+    {
+        Color accent = isDanger ? Danger : Warning;
+        const float padX = 10f;
+        const float padY = 5f;
+        const float barWidth = 3f;
+
+        float textWidth = Mathf.Max(40f, listing.ColumnWidth - (padX * 2f) - barWidth);
+        float textHeight;
+        using (With(TextAnchor.UpperLeft, GameFont.Tiny, wordWrap: true))
+        {
+            textHeight = Text.CalcHeight(text, textWidth);
+        }
+
+        Rect box = listing.GetRect(textHeight + (padY * 2f));
+        Color oldColor = GUI.color;
+        Widgets.DrawBoxSolid(box, new Color(accent.r, accent.g, accent.b, 0.12f));
+        Widgets.DrawBoxSolid(new Rect(box.x, box.y, barWidth, box.height), accent);
+        GUI.color = new Color(accent.r, accent.g, accent.b, 0.45f);
+        Widgets.DrawBox(box, 1);
+
+        Rect textRect = new(box.x + barWidth + padX - 2f, box.y + padY, textWidth, textHeight);
+        GUI.color = accent;
+        using (With(TextAnchor.UpperLeft, GameFont.Tiny, wordWrap: true))
+        {
+            Widgets.Label(textRect, text);
+        }
+        GUI.color = oldColor;
+        listing.Gap(4f);
+    }
+
+    /// <summary>
+    /// 若自訂端點網址格式不合法，顯示對應的危險警示橫幅。
+    /// </summary>
+    internal static void DrawEndpointValidationBanner(Listing_Standard listing, string? rawUrl)
+    {
+        if (SettingsGuard.TryGetEndpointErrorKey(rawUrl, out string? errorKey))
+        {
+            DrawWarningBanner(listing, errorKey!.Translate(), isDanger: true);
+        }
+    }
+
+    /// <summary>
+    /// 若金鑰前綴疑似屬於其他供應商，顯示溫和提醒橫幅。
+    /// </summary>
+    internal static void DrawMismatchedKeyWarning(Listing_Standard listing, string? providerId, string? apiKey)
+    {
+        string? mismatched = SettingsGuard.DetectMismatchedKeyProvider(providerId, apiKey);
+        if (mismatched != null)
+        {
+            listing.Gap(4f);
+            DrawWarningBanner(listing, "RimLLM_ApiKeyMismatchWarn".Translate(mismatched));
+        }
+    }
+
+    /// <summary>
+    /// 顯示標準確認對話框，避免破壞性操作誤觸。
+    /// </summary>
+    internal static void ConfirmAction(string message, Action onConfirmed)
+    {
+        Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(message, onConfirmed, destructive: true));
+    }
 }

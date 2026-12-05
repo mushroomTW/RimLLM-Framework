@@ -458,4 +458,24 @@
   <RimLLM_DecisionPreset_ThreatLevel>袭击威胁等级</RimLLM_DecisionPreset_ThreatLevel>
   <RimLLM_DecisionPreset_InjurySeverity>伤势治疗紧迫度</RimLLM_DecisionPreset_InjurySeverity>
   <RimLLM_DecisionPreset_FoodSecurity>过冬粮食安全</RimLLM_DecisionPreset_FoodSecurity>
+  <!-- ===== Settings Guard / Foolproofing ===== -->
+  <RimLLM_ConfirmDisableLastProvider>禁用此供应商会影响当前备用链中的 {0} 个条目，且没有其他可用供应商，AI 功能将暂时不可用。确定要禁用吗？</RimLLM_ConfirmDisableLastProvider>
+  <RimLLM_ConfirmDisableProviderInChain>此供应商当前在备用链中有 {0} 个条目，禁用后这些条目将被跳过。确定要禁用吗？</RimLLM_ConfirmDisableProviderInChain>
+  <RimLLM_EndpointMissingSchemeWarn>端点地址缺少 http:// 或 https:// 开头，连接将会失败。</RimLLM_EndpointMissingSchemeWarn>
+  <RimLLM_EndpointInvalidWarn>端点地址格式不正确，请输入有效的 http:// 或 https:// 地址。</RimLLM_EndpointInvalidWarn>
+  <RimLLM_ConfirmDeleteApiKey>确定要删除这组 API 密钥吗？</RimLLM_ConfirmDeleteApiKey>
+  <RimLLM_ApiKeyMismatchWarn>这组密钥的前缀看起来像是「{0}」的密钥，请确认是否贴错供应商。</RimLLM_ApiKeyMismatchWarn>
+  <RimLLM_DuplicateApiKeyWarn>检测到重复的 API 密钥，多组相同密钥无法实现轮询分流效果。</RimLLM_DuplicateApiKeyWarn>
+  <RimLLM_FallbackStatusDisabled>供应商已禁用</RimLLM_FallbackStatusDisabled>
+  <RimLLM_FallbackStatusNoKey>缺少密钥</RimLLM_FallbackStatusNoKey>
+  <RimLLM_ConfirmRemoveFallback>确定要从备用链移除「{0}」吗？该模型的分级覆盖与上下文上限设置也会一并清除。</RimLLM_ConfirmRemoveFallback>
+  <RimLLM_ConfirmRemoveLastFallback>「{0}」是备用链中最后一个条目，移除后 AI 将无可用模型。确定要移除吗？</RimLLM_ConfirmRemoveLastFallback>
+  <RimLLM_BudgetWarnOnlyNotice>当前为「仅警告」模式：超出每日 Token 上限时只会显示提醒，不会自动拦截请求。</RimLLM_BudgetWarnOnlyNotice>
+  <RimLLM_AntiAbuseDisabledWarn>已关闭防滥用节流保护：若其他模组短时间内发送大量请求，可能产生高额 API 费用。</RimLLM_AntiAbuseDisabledWarn>
+  <RimLLM_ConfirmResetDailyCost>确定要将今日累计的 Token 与费用归零吗？这会影响今日预算上限的计算。</RimLLM_ConfirmResetDailyCost>
+  <RimLLM_LowTimeoutWarn>超时时间低于 15 秒，大型或推理模型响应较慢时很容易触发超时失败。</RimLLM_LowTimeoutWarn>
+  <RimLLM_ConfirmResetRequestSettings>确定要将请求超时、重试、并发数与高级协议设置恢复为默认值吗？</RimLLM_ConfirmResetRequestSettings>
+  <RimLLM_DetailedLoggingWarn>详细日志会显著增加 RimWorld 日志量并略微影响性能，调试完成后建议关闭。</RimLLM_DetailedLoggingWarn>
+  <RimLLM_ConfirmResetUsage>确定要清除本次会话累计的 Token 与费用统计吗？</RimLLM_ConfirmResetUsage>
+  <RimLLM_CompatPinnedMissingWarn>指定的模型「{0}」当前不在备用链中，实际调用时可能会失败或回退到其他模型。</RimLLM_CompatPinnedMissingWarn>
 </LanguageData>
