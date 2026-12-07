@@ -85,10 +85,12 @@ public class OpenAIProvider : ILLMProvider
     }
 
     /// <summary>
-    /// 優先走 Responses API。OpenAI 自 GPT-5.4 起在 Chat Completions 不支援「工具＋思考」
-    /// （developers.openai.com 的 migrate-to-responses）。端點或模型不支援時由轉接層退回 Chat Completions。
+    /// 預設全部供應商優先走 Responses API；端點或模型不支援時由轉接層自動退回 Chat Completions 並記住降級。
     /// </summary>
-    internal virtual bool PrefersResponsesApi(string model) => ProviderId == ProviderIds.OpenAI;
+    internal virtual bool PrefersResponsesApi(string model) => true;
+
+    /// <summary>官方預設端點確定提供 /responses 的供應商；404 視為暫時路由錯誤而不永久降級。</summary>
+    internal virtual bool HasGuaranteedResponsesDefaultEndpoint => ProviderId == ProviderIds.OpenAI;
 
     /// <summary>Chat Completions 的推理內容是否送回同一個模型。只列供應商文件要求或明載支援者，其餘端點可能拒收未知欄位。</summary>
     internal virtual bool ReplaysChatReasoning => false;
@@ -631,14 +633,14 @@ public class OpenAIProvider : ILLMProvider
                 return true;
             }
             if (_provider.MarkUnsupportedParameters(_model, mapped, attempt.Options)) return true;
-            if (!attempt.UsesResponses || _provider.UsesDefaultEndpoint || mapped.Error == LLMError.ContextWindowExceeded ||
-                mapped.HttpStatusCode is not (400 or 415 or 422 or 500))
+            if (!attempt.UsesResponses || (_provider.UsesDefaultEndpoint && _provider.HasGuaranteedResponsesDefaultEndpoint) || mapped.Error == LLMError.ContextWindowExceeded ||
+                mapped.HttpStatusCode is not (400 or 415 or 422))
             {
                 return false;
             }
-            // 自訂端點的 /responses 可能只實作一半，錯誤碼不一定是 404。
+            // 非官方保證支援 /responses 的端點可能未實作或只實作一半，錯誤碼不一定是 404。
             state.ForceChat = true;
-            state.RememberFallback = mapped.HttpStatusCode != 500;
+            state.RememberFallback = true;
             return true;
         }
 
@@ -647,9 +649,9 @@ public class OpenAIProvider : ILLMProvider
             mapped.HttpStatusCode is 404 or 405 or 501 ||
             (mapped.HttpStatusCode == 400 && LLMErrorMapper.ContainsIgnoreCase(mapped.RawDetectionText ?? mapped.Message, "chat/completions"));
 
-        /// <summary>官方端點都有 /responses，404 多半是模型或路由暫時找不到（OpenRouter 的 No endpoints found），只退回這一次。</summary>
+        /// <summary>官方確定提供 /responses 的端點，404 多半是模型或路由暫時找不到（OpenRouter 的 No endpoints found），只退回這一次；其餘供應商端點則記住降級。</summary>
         private bool ShouldRememberFallback(RimLLMException mapped) =>
-            mapped.HttpStatusCode != 404 || !_provider.UsesDefaultEndpoint ||
+            mapped.HttpStatusCode != 404 || !(_provider.UsesDefaultEndpoint && _provider.HasGuaranteedResponsesDefaultEndpoint) ||
             LLMErrorMapper.ContainsIgnoreCase(mapped.RawDetectionText ?? mapped.Message, "chat/completions");
 
         /// <summary>Chat Completions 成功才記住：模型名稱打錯同樣回 404，那不代表端點不支援 Responses。</summary>

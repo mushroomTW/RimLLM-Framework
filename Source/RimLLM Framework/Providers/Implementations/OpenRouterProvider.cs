@@ -24,6 +24,8 @@ public class OpenRouterProvider : OpenAIProvider
     /// <summary>多模型備援（逗號分隔）靠 Chat Completions 的 models 陣列，留在原路徑。</summary>
     internal override bool PrefersResponsesApi(string model) => !model.Contains(',', StringComparison.Ordinal);
 
+    internal override bool HasGuaranteedResponsesDefaultEndpoint => true;
+
     internal override bool ReplaysChatReasoning => true;
 
     public OpenRouterProvider(IRimLLMSettings settings) : base(settings)

@@ -80,9 +80,9 @@ public class ResponsesApiTests
     [TestCase(ProviderIds.OpenAI, true)]
     [TestCase(ProviderIds.Grok, true)]
     [TestCase(ProviderIds.OpenRouter, true)]
-    [TestCase(ProviderIds.DeepSeek, false)]
-    [TestCase(ProviderIds.Gemini, false)]
-    [TestCase(ProviderIds.Groq, false)]
+    [TestCase(ProviderIds.DeepSeek, true)]
+    [TestCase(ProviderIds.Gemini, true)]
+    [TestCase(ProviderIds.Groq, true)]
     public async Task ChoosesEndpointPerProvider(string providerId, bool responses)
     {
         _wire.ResponseBody = responses ? ResponsesText : ChatText;
@@ -219,6 +219,24 @@ public class ResponsesApiTests
 
     [TestCase(HttpStatusCode.NotFound)]
     [TestCase(HttpStatusCode.BadRequest)]
+    public async Task NonGuaranteedProviderFallsBackAndRemembers(HttpStatusCode status)
+    {
+        _wire.ResponseBody = ChatText;
+        _wire.ScriptResponse(status, "{\"error\":{\"message\":\"not found\"}}");
+        var provider = new DeepSeekProvider(_settings);
+        string model = UniqueModel("deepseek");
+        using IChatClient client = provider.CreateChatClient(model);
+
+        await client.GetResponseAsync(User());
+        await client.GetResponseAsync(User());
+
+        string[] expected = ["responses", "completions", "completions"];
+        Assert.That(_wire.RequestUrls.Select(u => u[(u.LastIndexOf('/') + 1)..]), Is.EqualTo(expected));
+        Assert.That(RimLLMReasoningSupport.IsResponsesUnsupported(provider.ResponsesKey, model), Is.True);
+    }
+
+    [TestCase(HttpStatusCode.NotFound)]
+    [TestCase(HttpStatusCode.BadRequest)]
     [TestCase(HttpStatusCode.UnprocessableEntity)]
     public async Task CustomEndpointFallsBackAndRemembers(HttpStatusCode status)
     {
@@ -314,11 +332,18 @@ public class ResponsesApiTests
         Assert.That(error.Error, Is.EqualTo(LLMError.ProviderOffline));
     }
 
+    private static IChatClient CreateChatFallbackClient(OpenAIProvider provider, string modelPrefix)
+    {
+        string model = UniqueModel(modelPrefix);
+        RimLLMReasoningSupport.MarkResponsesUnsupported(provider.ResponsesKey, model);
+        return provider.CreateChatClient(model);
+    }
+
     [Test]
     public async Task DeepSeekReasoningContentIsReplayed()
     {
         _wire.ResponseBody = ChatToolCall("\"reasoning_content\":\"THINK\",");
-        using IChatClient client = new DeepSeekProvider(_settings).CreateChatClient(UniqueModel("deepseek"));
+        using IChatClient client = CreateChatFallbackClient(new DeepSeekProvider(_settings), "deepseek");
         List<ChatMessage> messages = await ToolRound(client);
 
         await client.GetResponseAsync(messages);
@@ -337,7 +362,7 @@ public class ResponsesApiTests
             "data: {\"id\":\"c\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"f\",\"arguments\":\"{}\"}}]}}]}\n\n" +
             "data: {\"id\":\"c\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\ndata: [DONE]\n\n";
         _wire.ResponseContentType = "text/event-stream";
-        using IChatClient client = new DeepSeekProvider(_settings).CreateChatClient(UniqueModel("deepseek"));
+        using IChatClient client = CreateChatFallbackClient(new DeepSeekProvider(_settings), "deepseek");
         List<ChatMessage> messages = User();
         messages.AddRange((await client.GetStreamingResponseAsync(messages).ToChatResponseAsync()).Messages);
         messages.Add(new ChatMessage(ChatRole.Tool, [new FunctionResultContent("c1", "done")]));
@@ -379,7 +404,7 @@ public class ResponsesApiTests
     public async Task GeminiThoughtSignatureIsReplayed()
     {
         _wire.ResponseBody = ChatToolCall(string.Empty, "\"extra_content\":{\"google\":{\"thought_signature\":\"SIG\"}},");
-        using IChatClient client = new GeminiProvider(_settings).CreateChatClient(UniqueModel("gemini-3-pro"));
+        using IChatClient client = CreateChatFallbackClient(new GeminiProvider(_settings), "gemini-3-pro");
         List<ChatMessage> messages = await ToolRound(client);
 
         await client.GetResponseAsync(messages);
@@ -393,7 +418,7 @@ public class ResponsesApiTests
     public async Task GeminiGetsThePlaceholderSignatureForForeignCalls(string prefix, bool expected)
     {
         _wire.ResponseBody = ChatText;
-        using IChatClient client = new GeminiProvider(_settings).CreateChatClient(UniqueModel(prefix));
+        using IChatClient client = CreateChatFallbackClient(new GeminiProvider(_settings), prefix);
         List<ChatMessage> messages =
         [
             new(ChatRole.User, "hi"),
@@ -507,7 +532,7 @@ public class ResponsesApiTests
         var manager = new RimLLMManager(_settings);
         RimLLMProvider.Initialize(manager);
         IChatClient client = RimLLMProvider.CreateChatClient("sticky.test");
-        _wire.ResponseBody = ChatToolCall(string.Empty);
+        _wire.ResponseBody = ResponsesToolCall;
         List<ChatMessage> messages = User();
 
         var models = new List<string>();

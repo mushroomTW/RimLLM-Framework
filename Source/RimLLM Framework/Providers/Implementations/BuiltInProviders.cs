@@ -152,8 +152,8 @@ public class GrokProvider : OpenAIProvider
     /// </summary>
     protected override bool SupportsDisablingReasoning => false;
 
-    /// <summary>xAI 把 Chat Completions 列為 legacy（docs.x.ai）。</summary>
-    internal override bool PrefersResponsesApi(string model) => true;
+    /// <summary>xAI 把 Chat Completions 列為 legacy（docs.x.ai），官方預設端點確定提供 /responses。</summary>
+    internal override bool HasGuaranteedResponsesDefaultEndpoint => true;
 
     public GrokProvider(IRimLLMSettings settings)
         : base(settings, ProviderIds.Grok, "https://api.x.ai/v1")
