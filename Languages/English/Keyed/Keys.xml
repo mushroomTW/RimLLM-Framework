@@ -113,6 +113,7 @@
   <RimLLM_ResetUsageBtn>Reset Usage Statistics</RimLLM_ResetUsageBtn>
   <RimLLM_UsageHeader>Token &amp; Cost Usage Statistics</RimLLM_UsageHeader>
   <RimLLM_UsageInfo>Prompt: {0} | Completion: {1} | Est. Cost: ${2} USD</RimLLM_UsageInfo>
+  <RimLLM_UsageDetailInfo>Cache hit: {0} | Cache write: {1} | Reasoning: {2}</RimLLM_UsageDetailInfo>
   <RimLLM_UnpricedUsageNotice>{0} request(s) this session have unknown rates. Their cost is excluded from the estimate, but their tokens still count toward the daily budget.</RimLLM_UnpricedUsageNotice>
   <RimLLM_MsgUsageReset>Usage statistics have been reset.</RimLLM_MsgUsageReset>
   

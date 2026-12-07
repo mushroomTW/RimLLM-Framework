@@ -130,6 +130,21 @@ public partial class RimLLMFrameworkSettings : ModSettings, IRimLLMSettings
         get => _telemetry.TotalCompletionTokens;
         set => _telemetry.TotalCompletionTokens = value;
     }
+    public long TotalCachedPromptTokens
+    {
+        get => _telemetry.TotalCachedPromptTokens;
+        set => _telemetry.TotalCachedPromptTokens = value;
+    }
+    public long TotalCacheWriteTokens
+    {
+        get => _telemetry.TotalCacheWriteTokens;
+        set => _telemetry.TotalCacheWriteTokens = value;
+    }
+    public long TotalReasoningTokens
+    {
+        get => _telemetry.TotalReasoningTokens;
+        set => _telemetry.TotalReasoningTokens = value;
+    }
     public float TotalEstimatedCost
     {
         get => _telemetry.TotalEstimatedCost;

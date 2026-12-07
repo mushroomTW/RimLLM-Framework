@@ -15,3 +15,27 @@ RimLLM_Framework.RimLLMChatOptions.StrictModel.set -> void
 *REMOVED*static RimLLM_Framework.Manager.RimLLMJsonHelper.ValidateStructuredObject<T>(T result) -> void
 *REMOVED*static RimLLM_Framework.Manager.RimLLMJsonHelper.ValidateRequiredMembers(object! value, System.Type! type, System.Collections.Generic.HashSet<System.Type!>! visitedTypes) -> void
 *REMOVED*static RimLLM_Framework.Mod.EmbeddingSettingsDrawer.DrawEmbeddingSettings(Verse.Listing_Standard! listing) -> void
+RimLLM_Framework.RimLLMChatOptions.ReasoningContext.get -> RimLLM_Framework.RimLLMReasoningContext?
+RimLLM_Framework.RimLLMChatOptions.ReasoningContext.set -> void
+RimLLM_Framework.RimLLMReasoningContext
+RimLLM_Framework.RimLLMReasoningContext.Auto = 0 -> RimLLM_Framework.RimLLMReasoningContext
+RimLLM_Framework.RimLLMReasoningContext.CurrentTurn = 1 -> RimLLM_Framework.RimLLMReasoningContext
+RimLLM_Framework.RimLLMReasoningContext.AllTurns = 2 -> RimLLM_Framework.RimLLMReasoningContext
+RimLLM_Framework.IRimLLMSettings.TotalCachedPromptTokens.get -> long
+RimLLM_Framework.IRimLLMSettings.TotalCachedPromptTokens.set -> void
+RimLLM_Framework.IRimLLMSettings.TotalCacheWriteTokens.get -> long
+RimLLM_Framework.IRimLLMSettings.TotalCacheWriteTokens.set -> void
+RimLLM_Framework.IRimLLMSettings.TotalReasoningTokens.get -> long
+RimLLM_Framework.IRimLLMSettings.TotalReasoningTokens.set -> void
+RimLLM_Framework.Mod.RimLLMFrameworkSettings.TotalCachedPromptTokens.get -> long
+RimLLM_Framework.Mod.RimLLMFrameworkSettings.TotalCachedPromptTokens.set -> void
+RimLLM_Framework.Mod.RimLLMFrameworkSettings.TotalCacheWriteTokens.get -> long
+RimLLM_Framework.Mod.RimLLMFrameworkSettings.TotalCacheWriteTokens.set -> void
+RimLLM_Framework.Mod.RimLLMFrameworkSettings.TotalReasoningTokens.get -> long
+RimLLM_Framework.Mod.RimLLMFrameworkSettings.TotalReasoningTokens.set -> void
+RimLLM_Framework.Mod.RimLLMTelemetryStore.TotalCachedPromptTokens.get -> long
+RimLLM_Framework.Mod.RimLLMTelemetryStore.TotalCachedPromptTokens.set -> void
+RimLLM_Framework.Mod.RimLLMTelemetryStore.TotalCacheWriteTokens.get -> long
+RimLLM_Framework.Mod.RimLLMTelemetryStore.TotalCacheWriteTokens.set -> void
+RimLLM_Framework.Mod.RimLLMTelemetryStore.TotalReasoningTokens.get -> long
+RimLLM_Framework.Mod.RimLLMTelemetryStore.TotalReasoningTokens.set -> void

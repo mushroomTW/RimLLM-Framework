@@ -846,6 +846,9 @@ public class MockSettings : IRimLLMSettings
     public int MaxConcurrentRequests { get; set; } = 2;
     public long TotalPromptTokens { get; set; } = 0;
     public long TotalCompletionTokens { get; set; } = 0;
+    public long TotalCachedPromptTokens { get; set; }
+    public long TotalCacheWriteTokens { get; set; }
+    public long TotalReasoningTokens { get; set; }
     public float TotalEstimatedCost { get; set; } = 0f;
     public long DailyTokenBudgetLimit { get; set; } = 0;
     public int BudgetPolicy { get; set; } = 0;

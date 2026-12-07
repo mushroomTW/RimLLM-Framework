@@ -94,6 +94,15 @@ public interface IRimLLMSettings
     /// </summary>
     long TotalCompletionTokens { get; set; }
 
+    /// <summary>累計輸入 Token 中由快取命中的部分（已含在 <see cref="TotalPromptTokens"/>）。</summary>
+    long TotalCachedPromptTokens { get; set; }
+
+    /// <summary>累計寫入快取的輸入 Token（已含在 <see cref="TotalPromptTokens"/>）。</summary>
+    long TotalCacheWriteTokens { get; set; }
+
+    /// <summary>累計推理 Token（已含在 <see cref="TotalCompletionTokens"/>）。</summary>
+    long TotalReasoningTokens { get; set; }
+
     /// <summary>
     /// 估計累計花費 (USD)。
     /// </summary>

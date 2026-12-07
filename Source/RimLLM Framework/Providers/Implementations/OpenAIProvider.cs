@@ -242,22 +242,41 @@ public class OpenAIProvider : ILLMProvider
 
         bool include = includeEncryptedReasoning && !IsKnownNonReasoningModel(model) &&
                        !RimLLMReasoningSupport.IsEncryptedReasoningUnsupported(ResponsesKey, model);
-        string? cacheKey = ProviderId == ProviderIds.OpenAI && UsesDefaultEndpoint ? RimLLMChatOptions.GetPromptCacheKey(requestOptions) : null;
+        bool officialOpenAi = ProviderId == ProviderIds.OpenAI && UsesDefaultEndpoint;
+        string? cacheKey = officialOpenAi ? RimLLMChatOptions.GetPromptCacheKey(requestOptions) : null;
+        // 非推理模型收到 reasoning 物件會回 400，所以跟強度一樣避開已知不支援推理的模型。
+        RimLLMReasoningContext? context = officialOpenAi && !IsKnownNonReasoningModel(model) &&
+                                          !RimLLMReasoningSupport.IsReasoningUnsupported(ProviderId, model)
+            ? RimLLMChatOptions.GetReasoningContext(requestOptions)
+            : null;
         ReasoningOutput? reasoningOutput = requestOptions?.Reasoning?.Output;
-        options.RawRepresentationFactory = _ => CreateResponseOptions(include, effortLiteral, reasoningOutput, cacheKey);
+        options.RawRepresentationFactory = _ => CreateResponseOptions(include, effortLiteral, reasoningOutput, context, cacheKey);
     }
 
-    private static CreateResponseOptions CreateResponseOptions(bool include, string? effortLiteral, ReasoningOutput? reasoningOutput, string? cacheKey)
+    private static CreateResponseOptions CreateResponseOptions(bool include, string? effortLiteral, ReasoningOutput? reasoningOutput, RimLLMReasoningContext? context, string? cacheKey)
     {
         var responses = new CreateResponseOptions { StoredOutputEnabled = false };
         if (include) responses.IncludedProperties.Add(IncludedResponseProperty.ReasoningEncryptedContent);
-        if (effortLiteral != null || reasoningOutput is ReasoningOutput.Summary or ReasoningOutput.Full)
+        ResponseReasoningSummaryVerbosity? summary = reasoningOutput switch
         {
-            var reasoningObj = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (effortLiteral != null) reasoningObj["effort"] = effortLiteral;
-            if (reasoningOutput == ReasoningOutput.Summary) reasoningObj["summary"] = "concise";
-            else if (reasoningOutput == ReasoningOutput.Full) reasoningObj["summary"] = "detailed";
-            responses.Patch.Set(OpenAIPatchPaths.Reasoning, JsonSerializer.SerializeToUtf8Bytes(reasoningObj));
+            ReasoningOutput.Summary => ResponseReasoningSummaryVerbosity.Concise,
+            ReasoningOutput.Full => ResponseReasoningSummaryVerbosity.Detailed,
+            _ => (ResponseReasoningSummaryVerbosity?)null
+        };
+        if (effortLiteral != null || summary != null || context != null)
+        {
+            responses.ReasoningOptions = new ResponseReasoningOptions
+            {
+                ReasoningEffortLevel = effortLiteral == null ? (ResponseReasoningEffortLevel?)null : new ResponseReasoningEffortLevel(effortLiteral),
+                ReasoningSummaryVerbosity = summary,
+                Context = context switch
+                {
+                    RimLLMReasoningContext.Auto => ResponseReasoningContext.Auto,
+                    RimLLMReasoningContext.CurrentTurn => ResponseReasoningContext.CurrentTurn,
+                    RimLLMReasoningContext.AllTurns => ResponseReasoningContext.AllTurns,
+                    _ => (ResponseReasoningContext?)null
+                }
+            };
         }
         if (cacheKey != null) responses.Patch.Set(OpenAIPatchPaths.PromptCacheKey, cacheKey);
         return responses;

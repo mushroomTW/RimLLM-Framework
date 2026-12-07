@@ -403,11 +403,13 @@ internal static class RimLLMChatClientExecutor
         int completionTokens;
         int cachedPromptTokens = 0;
         int cacheWriteTokens = 0;
+        int reasoningTokens = 0;
         bool reported = usage != null && (usage.InputTokenCount.HasValue || usage.OutputTokenCount.HasValue);
         if (reported)
         {
             ReadUsage(usage, out promptTokens, out completionTokens, out cachedPromptTokens);
             cacheWriteTokens = ReadCacheWriteTokens(usage);
+            reasoningTokens = ToInt32(usage?.ReasoningTokenCount);
         }
         else
         {
@@ -439,7 +441,8 @@ internal static class RimLLMChatClientExecutor
             billedPrompt,
             billedCompletion,
             Math.Max(0, cachedPromptTokens),
-            cacheWriteTokens);
+            cacheWriteTokens,
+            reasoningTokens);
     }
 
     private static int ReadCacheWriteTokens(UsageDetails? usage)

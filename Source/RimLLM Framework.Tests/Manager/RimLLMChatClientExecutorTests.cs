@@ -294,6 +294,32 @@ public class RimLLMChatClientExecutorTests
         ClassicAssert.AreEqual(50, completion);
     }
 
+    [Test]
+    public void TestGenerateAsync_RecordsUsageDetails()
+    {
+        var usage = new UsageDetails
+        {
+            InputTokenCount = 100, OutputTokenCount = 50, CachedInputTokenCount = 40, ReasoningTokenCount = 30,
+            AdditionalCounts = new() { [RimLLMChatClientExecutor.CacheWriteTokensKey] = 20 }
+        };
+        var client = new CapturingChatClient
+        {
+            ResponseFactory = () => new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")) { Usage = usage }
+        };
+        var settings = new MockSettings();
+
+        RimLLMChatClientExecutor.GenerateAsync(new GenerationParams(
+            client, [new(ChatRole.User, "hi")], Options: null, "gpt-test", UseNativeSchema: false, "OpenAI", 30f, CancellationToken.None)
+        { UsageTracker = new RimLLMUsageTracker(settings) }).GetAwaiter().GetResult();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(settings.TotalCachedPromptTokens, Is.EqualTo(40));
+            Assert.That(settings.TotalCacheWriteTokens, Is.EqualTo(20));
+            Assert.That(settings.TotalReasoningTokens, Is.EqualTo(30));
+        });
+    }
+
     /// <summary>
     /// 供應商沒回報用量時，推理文字也要算進 completion 估算：推理 token 同樣計費，
     /// 只算答案會讓本機推理模型被低估數倍。40 個拉丁字元約 10 token，"ok" 約 0.5。

@@ -391,13 +391,15 @@ public class RimLLMUsageTracker
         RecordUsage(providerId, modelName, promptTokens, completionTokens, cachedPromptTokens, cacheWriteTokens: 0);
     }
 
-    internal void RecordUsage(string providerId, string? modelName, int promptTokens, int completionTokens, int cachedPromptTokens, int cacheWriteTokens)
+    internal void RecordUsage(string providerId, string? modelName, int promptTokens, int completionTokens, int cachedPromptTokens, int cacheWriteTokens, int reasoningTokens = 0)
     {
         promptTokens = Math.Max(0, promptTokens);
         completionTokens = Math.Max(0, completionTokens);
         if (promptTokens == 0 && completionTokens == 0) return;
 
         cachedPromptTokens = Math.Clamp(cachedPromptTokens, 0, promptTokens);
+        cacheWriteTokens = Math.Clamp(cacheWriteTokens, 0, promptTokens);
+        reasoningTokens = Math.Clamp(reasoningTokens, 0, completionTokens);
 
         CheckDailyReset();
 
@@ -408,6 +410,9 @@ public class RimLLMUsageTracker
             {
                 _settings.TotalPromptTokens += promptTokens;
                 _settings.TotalCompletionTokens += completionTokens;
+                _settings.TotalCachedPromptTokens += cachedPromptTokens;
+                _settings.TotalCacheWriteTokens += cacheWriteTokens;
+                _settings.TotalReasoningTokens += reasoningTokens;
 
                 // Token 預算不看費率：免費、本地與查無費率的請求一樣消耗 token。
                 _settings.DailyAccumulatedTokens += (long)promptTokens + completionTokens;
@@ -441,6 +446,9 @@ public class RimLLMUsageTracker
             {
                 _settings.TotalPromptTokens = 0;
                 _settings.TotalCompletionTokens = 0;
+                _settings.TotalCachedPromptTokens = 0;
+                _settings.TotalCacheWriteTokens = 0;
+                _settings.TotalReasoningTokens = 0;
                 _settings.TotalEstimatedCost = 0f;
                 Interlocked.Exchange(ref _unpricedUsageCount, 0);
 

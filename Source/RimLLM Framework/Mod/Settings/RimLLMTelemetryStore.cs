@@ -40,6 +40,9 @@ public class RimLLMTelemetryStore
     public List<RimLLMManager.RequestLogEntry> RequestLogs { get; set; } = [];
     public long TotalPromptTokens { get; set; }
     public long TotalCompletionTokens { get; set; }
+    public long TotalCachedPromptTokens { get; set; }
+    public long TotalCacheWriteTokens { get; set; }
+    public long TotalReasoningTokens { get; set; }
     public float TotalEstimatedCost { get; set; }
     public float DailyAccumulatedCost { get; set; }
     public long DailyAccumulatedTokens { get; set; }
@@ -59,6 +62,9 @@ public class RimLLMTelemetryStore
         public List<RimLLMManager.RequestLogEntry> RequestLogs = null!;
         public long TotalPromptTokens;
         public long TotalCompletionTokens;
+        public long TotalCachedPromptTokens;
+        public long TotalCacheWriteTokens;
+        public long TotalReasoningTokens;
         public float TotalEstimatedCost;
         public float DailyAccumulatedCost;
         public long DailyAccumulatedTokens;
@@ -191,6 +197,9 @@ public class RimLLMTelemetryStore
         RequestLogs = source.RequestLogs;
         TotalPromptTokens = source.TotalPromptTokens;
         TotalCompletionTokens = source.TotalCompletionTokens;
+        TotalCachedPromptTokens = source.TotalCachedPromptTokens;
+        TotalCacheWriteTokens = source.TotalCacheWriteTokens;
+        TotalReasoningTokens = source.TotalReasoningTokens;
         TotalEstimatedCost = source.TotalEstimatedCost;
         DailyAccumulatedCost = source.DailyAccumulatedCost;
         DailyAccumulatedTokens = source.DailyAccumulatedTokens;
@@ -217,6 +226,9 @@ public class RimLLMTelemetryStore
             }
             TotalPromptTokens = Math.Max(0L, dto.TotalPromptTokens);
             TotalCompletionTokens = Math.Max(0L, dto.TotalCompletionTokens);
+            TotalCachedPromptTokens = Math.Max(0L, dto.TotalCachedPromptTokens);
+            TotalCacheWriteTokens = Math.Max(0L, dto.TotalCacheWriteTokens);
+            TotalReasoningTokens = Math.Max(0L, dto.TotalReasoningTokens);
             TotalEstimatedCost = float.IsFinite(dto.TotalEstimatedCost) ? Math.Max(0f, dto.TotalEstimatedCost) : 0f;
             DailyAccumulatedCost = float.IsFinite(dto.DailyAccumulatedCost) ? Math.Max(0f, dto.DailyAccumulatedCost) : 0f;
             DailyAccumulatedTokens = Math.Max(0L, dto.DailyAccumulatedTokens);
@@ -382,6 +394,9 @@ public class RimLLMTelemetryStore
             RequestLogs = logsSnapshot,
             TotalPromptTokens = TotalPromptTokens,
             TotalCompletionTokens = TotalCompletionTokens,
+            TotalCachedPromptTokens = TotalCachedPromptTokens,
+            TotalCacheWriteTokens = TotalCacheWriteTokens,
+            TotalReasoningTokens = TotalReasoningTokens,
             TotalEstimatedCost = TotalEstimatedCost,
             DailyAccumulatedCost = DailyAccumulatedCost,
             DailyAccumulatedTokens = DailyAccumulatedTokens,

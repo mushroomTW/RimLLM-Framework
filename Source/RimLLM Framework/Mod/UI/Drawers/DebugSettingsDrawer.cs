@@ -188,11 +188,11 @@ public static class DebugSettingsDrawer
     {
         // Token 與費用累計統計看板
         listing.Label("<b>" + "RimLLM_UsageHeader".Translate() + "</b>");
-        Rect usageRect = listing.GetRect(50f);
+        Rect usageRect = listing.GetRect(64f);
         Widgets.DrawMenuSection(usageRect);
 
         Rect usageInfoRect = new(usageRect.x + 8f, usageRect.y + 4f, usageRect.width - 160f, usageRect.height - 8f);
-        Rect resetUsageBtnRect = new(usageRect.xMax - 150f, usageRect.y + 10f, 140f, 30f);
+        Rect resetUsageBtnRect = new(usageRect.xMax - 150f, usageRect.y + 17f, 140f, 30f);
 
         using (RimLLMUIStyle.With(TextAnchor.MiddleLeft))
         {
@@ -200,6 +200,10 @@ public static class DebugSettingsDrawer
                 Settings.TotalPromptTokens.ToString("N0", CultureInfo.InvariantCulture),
                 Settings.TotalCompletionTokens.ToString("N0", CultureInfo.InvariantCulture),
                 Settings.TotalEstimatedCost.ToString("F4", CultureInfo.InvariantCulture)
+            ) + "\n" + "RimLLM_UsageDetailInfo".Translate(
+                Settings.TotalCachedPromptTokens.ToString("N0", CultureInfo.InvariantCulture),
+                Settings.TotalCacheWriteTokens.ToString("N0", CultureInfo.InvariantCulture),
+                Settings.TotalReasoningTokens.ToString("N0", CultureInfo.InvariantCulture)
             );
             Widgets.Label(usageInfoRect, usageText);
         }

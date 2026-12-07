@@ -272,6 +272,9 @@ public class SettingsAndTelemetryTests
         mockSettings.TotalPromptTokens = 5000;
         mockSettings.TotalCompletionTokens = 3000;
         mockSettings.TotalEstimatedCost = 0.05f;
+        mockSettings.TotalCachedPromptTokens = 400;
+        mockSettings.TotalCacheWriteTokens = 300;
+        mockSettings.TotalReasoningTokens = 200;
 
         // 2. 執行重置
         manager.ResetUsage();
@@ -279,6 +282,9 @@ public class SettingsAndTelemetryTests
         // 3. 應該歸零
         ClassicAssert.AreEqual(0, mockSettings.TotalPromptTokens);
         ClassicAssert.AreEqual(0, mockSettings.TotalCompletionTokens);
+        ClassicAssert.AreEqual(0, mockSettings.TotalCachedPromptTokens);
+        ClassicAssert.AreEqual(0, mockSettings.TotalCacheWriteTokens);
+        ClassicAssert.AreEqual(0, mockSettings.TotalReasoningTokens);
         ClassicAssert.AreEqual(0f, mockSettings.TotalEstimatedCost);
     }
 
@@ -423,6 +429,9 @@ public class SettingsAndTelemetryTests
         {
             var store = new RimLLMTelemetryStore();
             store.ChatHistory.Add("SENTINEL-CONVERSATION-CONTENT");
+            store.TotalCachedPromptTokens = 40;
+            store.TotalCacheWriteTokens = 20;
+            store.TotalReasoningTokens = 30;
             store.Save();
 
             ClassicAssert.IsFalse(System.IO.File.Exists(path + ".tmp"),
@@ -435,6 +444,9 @@ public class SettingsAndTelemetryTests
             var reloaded = new RimLLMTelemetryStore();
             reloaded.Load();
             CollectionAssert.Contains(reloaded.ChatHistory, "SENTINEL-CONVERSATION-CONTENT");
+            ClassicAssert.AreEqual(40, reloaded.TotalCachedPromptTokens);
+            ClassicAssert.AreEqual(20, reloaded.TotalCacheWriteTokens);
+            ClassicAssert.AreEqual(30, reloaded.TotalReasoningTokens);
         }
         finally
         {

@@ -70,6 +70,18 @@ public class RimLLMChatOptions : ChatOptions
         set => WriteAdditional(DisableReasoningKey, value);
     }
 
+    internal const string ReasoningContextKey = "rimllm_reasoning_context";
+
+    /// <summary>跨回合保留多少推理內容；null 代表不送，由服務端決定。</summary>
+    public RimLLMReasoningContext? ReasoningContext
+    {
+        get => GetReasoningContext(this);
+        set => WriteAdditional(ReasoningContextKey, value);
+    }
+
+    internal static RimLLMReasoningContext? GetReasoningContext(ChatOptions? options) =>
+        ReadAdditional<RimLLMReasoningContext?>(options, ReasoningContextKey, fallback: null);
+
     /// <summary>
     /// 備援鏈的模型別名。呼叫端把 <see cref="ChatOptions.ModelId"/> 設為此值（大小寫不限），
     /// 等同不指定模型：走玩家設定的整條備援鏈，不釘選任何候選。

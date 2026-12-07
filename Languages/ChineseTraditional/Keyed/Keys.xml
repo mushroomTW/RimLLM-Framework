@@ -113,6 +113,7 @@
   <RimLLM_ResetUsageBtn>重置累計統計</RimLLM_ResetUsageBtn>
   <RimLLM_UsageHeader>Token 與費用累計統計</RimLLM_UsageHeader>
   <RimLLM_UsageInfo>輸入: {0} | 輸出: {1} | 估計花費: ${2} USD</RimLLM_UsageInfo>
+  <RimLLM_UsageDetailInfo>快取命中: {0} | 快取寫入: {1} | 推理: {2}</RimLLM_UsageDetailInfo>
   <RimLLM_UnpricedUsageNotice>本次執行有 {0} 筆請求查無費率；其費用未計入估算，但 token 照計入每日預算。</RimLLM_UnpricedUsageNotice>
   <RimLLM_MsgUsageReset>Token 與費用累計統計已重置。</RimLLM_MsgUsageReset>
   

@@ -133,6 +133,74 @@ public class ResponsesApiTests
     }
 
     [Test]
+    public async Task ResponsesRequestCarriesEffortSummaryAndReasoningContext()
+    {
+        using IChatClient client = new OpenAIProvider(_settings).CreateChatClient(UniqueModel("gpt-5.4"));
+        var options = new RimLLMChatOptions
+        {
+            ReasoningContext = RimLLMReasoningContext.AllTurns,
+            Reasoning = new ReasoningOptions { Effort = ReasoningEffort.ExtraHigh, Output = ReasoningOutput.Summary }
+        };
+
+        await client.GetResponseAsync(User(), options);
+
+        JsonNode reasoning = LastBody["reasoning"];
+        Assert.Multiple(() =>
+        {
+            Assert.That((string)reasoning["effort"], Is.EqualTo("xhigh"));
+            Assert.That((string)reasoning["summary"], Is.EqualTo("concise"));
+            Assert.That((string)reasoning["context"], Is.EqualTo("all_turns"));
+        });
+    }
+
+    [Test]
+    public async Task ReasoningContextIsNotSentOutsideOpenAI()
+    {
+        using IChatClient client = new GrokProvider(_settings).CreateChatClient(UniqueModel("grok-5"));
+        var options = new RimLLMChatOptions
+        {
+            ReasoningContext = RimLLMReasoningContext.CurrentTurn,
+            Reasoning = new ReasoningOptions { Effort = ReasoningEffort.High }
+        };
+
+        await client.GetResponseAsync(User(), options);
+
+        Assert.That(LastBody["reasoning"]["context"], Is.Null);
+    }
+
+    [Test]
+    public async Task ReasoningSummaryAndContextWithoutEffortOmitEffort()
+    {
+        using IChatClient client = new OpenAIProvider(_settings).CreateChatClient(UniqueModel("gpt-5.4"));
+        var options = new RimLLMChatOptions
+        {
+            ReasoningContext = RimLLMReasoningContext.CurrentTurn,
+            Reasoning = new ReasoningOptions { Output = ReasoningOutput.Summary }
+        };
+
+        await client.GetResponseAsync(User(), options);
+
+        JsonNode reasoning = LastBody["reasoning"];
+        Assert.Multiple(() =>
+        {
+            Assert.That(reasoning["effort"], Is.Null);
+            Assert.That((string)reasoning["summary"], Is.EqualTo("concise"));
+            Assert.That((string)reasoning["context"], Is.EqualTo("current_turn"));
+        });
+    }
+
+    [Test]
+    public async Task ReasoningContextIsNotSentToNonReasoningModels()
+    {
+        using IChatClient client = new OpenAIProvider(_settings).CreateChatClient(UniqueModel("gpt-4.1"));
+        var options = new RimLLMChatOptions { ReasoningContext = RimLLMReasoningContext.AllTurns };
+
+        await client.GetResponseAsync(User(), options);
+
+        Assert.That(LastBody["reasoning"], Is.Null);
+    }
+
+    [Test]
     public async Task EncryptedReasoningIsReplayedToTheSameModelEvenAfterSerialization()
     {
         _wire.ResponseBody = ResponsesToolCall;
