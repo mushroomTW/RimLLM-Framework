@@ -69,8 +69,8 @@ The rule is the same for both options below: **reference, don't copy.**
 </ItemGroup>
 ```
 
-* [`Microsoft.Extensions.AI` 10.11.0](https://www.nuget.org/packages/Microsoft.Extensions.AI/10.11.0) — this is all a consuming mod needs. It brings in `Microsoft.Extensions.AI.Abstractions`, where `IChatClient` lives.
-* [`Microsoft.Extensions.AI.OpenAI` 10.11.0](https://www.nuget.org/packages/Microsoft.Extensions.AI.OpenAI/10.11.0) — additionally shipped by the framework. You only need to reference it if you construct OpenAI SDK clients yourself; a mod that just calls `RimLLMProvider.CreateChatClient` does not.
+* [`Microsoft.Extensions.AI` 10.11.0](https://www.nuget.org/packages/Microsoft.Extensions.AI/10.11.0) and [`Microsoft.Extensions.AI.Abstractions` 11.0.1](https://www.nuget.org/packages/Microsoft.Extensions.AI.Abstractions/11.0.1) — this is all a consuming mod needs; `IChatClient` lives in Abstractions. Reference Abstractions 11.0.1 explicitly: `Microsoft.Extensions.AI` 10.11.0 alone brings in 10.11, which conflicts with the 11.0 copy the framework ships (MSB3277).
+* [`Microsoft.Extensions.AI.OpenAI` 11.0.1](https://www.nuget.org/packages/Microsoft.Extensions.AI.OpenAI/11.0.1) — additionally shipped by the framework. You only need to reference it if you construct OpenAI SDK clients yourself; a mod that just calls `RimLLMProvider.CreateChatClient` does not.
 
 > [!IMPORTANT]
 > **Pin the version to exactly `10.11.0`.** Assembly identity must match what the framework loaded. Do not set `CopyLocalLockFileAssemblies` to `true` in a consuming mod — that is what causes the duplicate-DLL problem above.
